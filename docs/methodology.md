@@ -11,15 +11,49 @@ How every headline number, model and calculation in Optiva is produced. Fill eac
 
 ## 2. Data audit (Step 1)
 
-_Checks run, results, and any cleaning applied._
+Notebook: `notebooks/01_data_audit.ipynb`. The data needed no cleaning.
+
+| Check | Result |
+| --- | --- |
+| Row counts vs dictionary | All match: country 32, date 28, health_system 212, health_performance 5,936, workforce 1,484 |
+| Missing values | None in any table |
+| Duplicate keys | None (region × quarter and region × survey year are unique) |
+| Gaps | Every region has all 28 quarters and all 7 survey years |
+| Relationships | Every fact row links to a region, country and quarter; each fact row's country equals its region's country; every workforce row sits in Q4 of its survey year |
+| Value ranges | Plausible; excess mortality can be negative by definition |
+
+Comparability notes used in the analysis:
+
+- Beds, length of stay and spending are 97–98% explained by country, so they are compared at country level. ICU occupancy (46%), A&E 4-hour (45%) and elective waits (38%) vary within countries and can be compared by region.
+- Mortality, cardiovascular prevalence and cancer incidence are crude all-age rates: compare trends, not levels. Diabetes is age-adjusted.
+- No seasonality by design; area type has no effect on rates.
+- The supplied `fact_health_performance.csv` is stored as `data/raw/health_performance.csv` (contents unchanged).
 
 ## 3. Historical analysis (Step 2)
 
-_For each headline finding: the measure, filters, periods and formula used._
+Notebook: `notebooks/02_historical_eda.ipynb`; charts exported to `docs/figures/`.
 
-| Finding | Measure | Filter / cut | Period | Formula |
-| --- | --- | --- | --- | --- |
-| | | | | |
+**Averaging rule.** A group figure is the mean across its region-quarters (or region-years), so each region counts equally. Country comparisons average each country first, then average countries equally. EU average = mean of the 10 EU members.
+
+| # | Finding | Measure | Cut | Period | Formula / rule |
+| --- | --- | --- | --- | --- | --- |
+| Q10 | ICU occupancy 72.3% → 81.8% (+9.5 pts) | icu_occupancy_pct | All regions | Pre-pandemic vs acute phase | Phase mean of region-quarters |
+| Q11 | Country rises +0.5 (Australia) to +19.9 (Egypt), median +9.8 | icu_occupancy_pct | By country | Pre-pandemic vs acute | Country phase mean, acute − pre |
+| Q12 | A&E low 64.6% in 2022 Q3; 72.2% in 2024 Q4 vs 81.1% pre-pandemic | ed_4hr_pct | All regions | Each quarter 2018–2024 | Quarterly mean; minimum quarter |
+| Q13–14 | Respiratory 8.9% → 10.7% → 9.4% → 8.9%; back to baseline 2023 Q1 | respiratory_illness_pct | All regions | Four phases; each quarter | First quarter after the peak ≤ pre-pandemic mean |
+| Q15 | Elective wait 9.0 → 17.0 weeks (+88%) | elective_wait_weeks | All regions; by country | 2019 vs 2021 | Annual mean; change and % change |
+| Q16 | 18 of 32 countries roughly doubled | elective_wait_weeks | By country | 2019 vs 2021 | Count of countries with +75% to +125% |
+| Q17 | Nordics and Germany back within 10% of 2019 by 2022 Q3 (Norway 2022 Q4) | elective_wait_weeks | SWE, NOR, DNK, FIN, DEU | 2021 Q1–2024 Q4 vs 2019 | First quarter ≤ 110% of country's 2019 mean |
+| Q18 | UK 199% of its 2019 level in 2024; 4.0 weeks above EU | elective_wait_weeks | UK vs EU members | 2018–2024, yearly | Country annual mean; EU = mean of 10 |
+| Q19–20 | UK = 86% of EU spend (USD 4,781 vs 5,537); 86–87% each year | health_spend_per_capita_usd | UK vs EU members | 2018–2024 | Country mean; ratio and gap. Sensitivity: population-weighted EU = USD 5,015 |
+| Q21 | Burnout peak 72.3 in 2022 (58.1 in 2018, 63.7 in 2024) | burnout_index | All regions | Survey years 2018–2024 | Annual mean |
+| Q22 | Vacancy–burnout r = 0.58; slope +1.17; within-year r 0.35–0.49; net r 0.50 | vacancy_rate_pct, burnout_index | All 1,484 region-years | 2018–2024 | Pearson r; OLS slope; correlation after subtracting region and year means |
+| Q23 | UK vacancy 12.9% vs EU 7.8%; above every EU country every year | vacancy_rate_pct | UK vs EU members | 2018–2024 | Country annual mean |
+| Q24 | UK burnout −4.2 vs −8.8 for the other 18 high-income countries | burnout_index | High-income countries | 2022 vs 2024 | Country mean change |
+| Q25 | Cardiovascular +0.8 to +1.2 pts in every WHO region | cardiovascular_prevalence_pct | By WHO region | 2018 vs 2024 | Regional annual mean; change |
+| Q26 | Diabetes +0.7 to +0.8 pts in every WHO region | diabetes_prevalence_pct | By WHO region | 2018 vs 2024 | Regional annual mean; change |
+| Q27 | Cancer +3.5% high income, −11.3% low income | cancer_incidence_per_100k | High vs low income | 2018 vs 2024 | Group annual mean; index 2018 = 100 |
+| Q28 | Interpretation: recorded incidence reflects diagnosis, registration and age | — | — | — | Qualitative |
 
 ## 4. Models on the challenge data (Step 3)
 

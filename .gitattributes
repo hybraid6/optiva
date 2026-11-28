@@ -1,0 +1,11 @@
+# Use LF line endings in the repo and on every machine (stops CRLF warnings on Windows
+# and avoids "every line changed" diffs between Windows and Mac/Linux teammates).
+* text=auto eol=lf
+
+# Binary files: never touch
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pkl binary
+*.joblib binary
+*.mp4 binary
