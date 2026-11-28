@@ -1,0 +1,56 @@
+"""Load the challenge tables and build the joined views everyone uses.
+
+Usage:
+    from src.data import load_all, performance_view, workforce_view
+    tables = load_all()
+    perf = performance_view(tables)
+"""
+
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+SYNTHETIC = ROOT / "data" / "synthetic"
+PROCESSED = ROOT / "data" / "processed"
+MODELS = ROOT / "models"
+
+TABLES = ["country", "date", "health_system", "health_performance", "workforce"]
+
+PHASE_ORDER = ["Pre-Pandemic", "Acute Pandemic", "Recovery", "Post-Pandemic"]
+
+
+def load_table(name: str) -> pd.DataFrame:
+    """Read one challenge table from data/raw (files are UTF-8 with a BOM)."""
+    df = pd.read_csv(RAW / f"{name}.csv", encoding="utf-8-sig")
+    if name == "date":
+        for col in ["quarter_start_date", "quarter_end_date"]:
+            df[col] = pd.to_datetime(df[col])
+        df["pandemic_phase"] = pd.Categorical(df["pandemic_phase"], PHASE_ORDER, ordered=True)
+    return df
+
+
+def load_all() -> dict[str, pd.DataFrame]:
+    """Read all five challenge tables into a dict keyed by table name."""
+    return {name: load_table(name) for name in TABLES}
+
+
+def performance_view(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Quarterly performance with region, country and date attributes attached."""
+    return (
+        t["health_performance"]
+        .merge(t["health_system"].drop(columns="country_id"), on="system_id", how="left")
+        .merge(t["country"], on="country_id", how="left")
+        .merge(t["date"], on="date_id", how="left")
+    )
+
+
+def workforce_view(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Annual workforce survey with region, country and date attributes attached."""
+    return (
+        t["workforce"]
+        .merge(t["health_system"].drop(columns="country_id"), on="system_id", how="left")
+        .merge(t["country"], on="country_id", how="left")
+        .merge(t["date"][["date_id", "year_quarter", "pandemic_phase"]], on="date_id", how="left")
+    )
