@@ -7,7 +7,8 @@ Optiva is a decision-support tool for regional health authorities. It flags wher
 Built for the **10Alytics Global Hackathon 2026, Health track** (SDG 12: responsible consumption and production).
 
 > **Live app:** _add the Streamlit Community Cloud link here once deployed_
-> **Team:** _Team name_ · _Member 1_ · _Member 2_ · _Member 3_
+> 
+> **Team:** _DAYTAH_ · _Ameerah_ · _Damilare_ · _Obinna_
 
 ---
 
