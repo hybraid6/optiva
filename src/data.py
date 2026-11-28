@@ -17,6 +17,7 @@ PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 
 TABLES = ["country", "date", "health_system", "health_performance", "workforce"]
+SYNTHETIC_TABLES = ["capacity", "demand", "supplies"]   # weekly, generated in notebooks/04_synthetic_data.ipynb
 
 PHASE_ORDER = ["Pre-Pandemic", "Acute Pandemic", "Recovery", "Post-Pandemic"]
 
@@ -54,3 +55,15 @@ def workforce_view(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
         .merge(t["country"], on="country_id", how="left")
         .merge(t["date"][["date_id", "year_quarter", "pandemic_phase"]], on="date_id", how="left")
     )
+
+
+def load_synthetic(name: str) -> pd.DataFrame:
+    """Read a weekly synthetic table (capacity, demand or supplies) from data/synthetic."""
+    if name not in SYNTHETIC_TABLES:
+        raise ValueError(f"Unknown synthetic table {name!r}; choose from {SYNTHETIC_TABLES}")
+    return pd.read_csv(SYNTHETIC / f"{name}.csv.gz", parse_dates=["week_start"])
+
+
+def load_processed(name: str) -> pd.DataFrame:
+    """Read a model output from data/processed (strain_scores, recovery_labels, efficiency_scores)."""
+    return pd.read_csv(PROCESSED / f"{name}.csv")

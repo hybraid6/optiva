@@ -57,13 +57,38 @@ Notebook: `notebooks/02_historical_eda.ipynb`; charts exported to `docs/figures/
 
 ## 4. Models on the challenge data (Step 3)
 
-- **Strain score:** _inputs, standardisation, weights._
-- **Recovery label:** _rule used (recovered / partly / not recovered), and the model linking pre-pandemic resources to recovery._
-- **Efficiency score:** _outcome index, regression specification, how the residual is read._
+Notebook: `notebooks/03_strain_recovery_efficiency.ipynb`. Outputs: `data/processed/strain_scores.csv`, `recovery_labels.csv`, `efficiency_scores.csv`.
+
+**Operational questions 29–41.** "Consistently" high ICU occupancy or long waits = in the worst 25% of all regions in at least 75% of quarters. Associations (Q33–37) are tested on region-years three ways: pooled; within single years; and within the same country and year (subtracting country-year means). Co-occurring pressure (Q38) = at least 3 of 5 indicators in the worst 25% of regions in the same quarter; 10.4% would be expected by chance. Indicator usefulness (Q40) = the largest shift from the pre-pandemic mean in the acute or recovery phase, in standard deviations, against the share of variation within countries. Persistence (Q41) = correlation with the previous quarter, raw and relative to the country-quarter mean.
+
+**Model A · Strain score (region × quarter).**
+- Inputs: ICU occupancy, A&E 4-hour (sign reversed), elective wait, vacancy rate, burnout. Workforce values are annual and applied to every quarter of their survey year.
+- Each input is standardised over all 5,936 region-quarters (z-score), signed so that higher means more strain, then averaged with equal weights.
+- Bands: act ≥ 1.0; watch 0.5–1.0; normal < 0.5. `rank_in_quarter` = percentile among the 212 regions that quarter.
+- Persistent pressure = in the top 25% in at least 75% of quarters. Temporary = in the top 25% in at least half the acute quarters but under 25% of the others.
+
+**Model B · Recovery label (region).**
+- 2024 annual mean vs the region's own 2019 annual mean. An indicator has recovered if it is within 10%: ICU and waits ≤ 110% of 2019; A&E ≥ 90% of 2019.
+- ICU recovered in every region, so the label uses A&E and waits: Recovered = both; Partly = one; Not recovered = neither.
+- Recovery gap = average of A&E's % shortfall and waits' % excess vs 2019.
+- Drivers: ordinary least squares of the recovery gap on standardised 2019 resources (beds, doctors and nurses per 1,000, log spending, vacancy, burnout); R² = 0.25. Correlations are also reported within countries (country means subtracted). These are associations; with 212 regions in 32 countries the effective sample is closer to 32.
+
+**Model C · Efficiency score (country).**
+- Outcome index = mean of z(A&E 4-hour), −z(elective wait) and −z(30-day readmission), using country means over 2018–2024. Mortality is excluded because it is a crude, age-driven rate.
+- Expected outcome = OLS on log(spending per person) and doctors plus nurses per 1,000 (R² = 0.50, 32 countries).
+- Efficiency = actual − expected. Positive means better outcomes than resources predict. The residual also absorbs anything the model leaves out (age, case mix, recording).
 
 ## 5. Synthetic data generation (Step 4)
 
-_How each table is generated, how it is anchored to the challenge data, seasonality, noise, random seed._
+Notebook: `notebooks/04_synthetic_data.ipynb`; full column definitions and assumptions in `synthetic_data_dictionary.md`.
+
+- **Grain:** weekly (366 Mondays, 2018-01-01 to 2024-12-30) × 212 regions; supplies × 3 items. Random seed 42.
+- **Anchoring:** quarterly challenge values sit at quarter midpoints and annual workforce values at mid-November; weekly values are linear interpolations between them. Capacity comes from ratios × population (beds, ICU beds = 4% of beds, staffed ICU beds reduced by vacancy, doctors, nurses).
+- **Season and noise:** a cosine season peaking mid-January (flipped for the southern hemisphere, halved for tropical countries) drives respiratory illness (±15%). Respiratory illness in turn moves ICU occupancy (about ±3 points), A&E 4-hour (−2 points at the peak) and test-kit use. Persistent AR(1) noise is added to each weekly series.
+- **Flows:** ICU admissions follow Little's law (beds in use × 7 ÷ average stay); A&E and elective referrals are fixed rates per 1,000 people.
+- **Supplies:** use = ICU bed-days × use per bed-day + A&E visits × use per visit (test kits also × respiratory ratio⁴). The usual ordering policy orders, every 4 weeks, up to the busiest 4-week use of the past 52 weeks × (4 + lead time + 2) × 1.2. Stock is used first-in-first-out and written off past its shelf life.
+- **Checks (all pass):** row counts, no missing values, staffed ≤ equipped ICU beds, Little's law within rounding, weekly stock balance, no negative stock, used + unmet = demand. Weekly means are within 1.9 points (ICU), 1.2 points (A&E) and 0.3 weeks (waits) of the challenge values on average.
+- **Baseline supplies outcome under the usual policy:** 5.0% of test-kit demand written off over 2018–2024 (15.9% in 2022); no expiry for infusion sets or reagent kits; stockouts at most 0.02% of demand.
 
 ## 6. Forecasting (Step 5)
 

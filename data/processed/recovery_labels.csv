@@ -1,0 +1,213 @@
+system_id,system_code,country_name,income_group,icu_2019,icu_2024,ae_2019,ae_2024,wait_2019,wait_2024,icu_recovered,ae_recovered,wait_recovered,label,recovery_gap_pct
+1,GBR-R01,United Kingdom,High income,80.275,78.9,86.775,80.275,8.625,15.75,True,True,False,Partly recovered,45.0497
+2,GBR-R02,United Kingdom,High income,79.975,78.425,84.825,78.825,9.05,18.375,True,True,False,Partly recovered,55.056
+3,GBR-R03,United Kingdom,High income,78.8,80.275,84.325,75.025,8.175,16.375,True,False,False,Not recovered,55.6673
+4,GBR-R04,United Kingdom,High income,80.65,81.675,85.925,79.45,8.6,16.575,True,True,False,Partly recovered,50.1341
+5,GBR-R05,United Kingdom,High income,82.325,80.15,81.275,72.95,7.475,14.8,True,False,False,Not recovered,54.1182
+6,GBR-R06,United Kingdom,High income,81.0,80.375,86.25,77.075,6.75,13.2,True,False,False,Not recovered,53.0966
+7,GBR-R07,United Kingdom,High income,80.075,83.125,84.725,77.225,7.175,15.75,True,True,False,Partly recovered,64.1822
+8,GBR-R08,United Kingdom,High income,79.3,78.125,84.825,77.775,7.575,15.55,True,True,False,Partly recovered,56.7959
+9,GBR-R09,United Kingdom,High income,79.425,80.8,85.55,75.575,7.025,13.875,True,False,False,Not recovered,54.5844
+10,GBR-R10,United Kingdom,High income,79.55,79.525,83.75,75.75,8.425,16.45,True,True,False,Partly recovered,52.4022
+11,GBR-R11,United Kingdom,High income,85.525,84.35,85.35,75.875,7.275,15.3,True,False,False,Not recovered,60.7053
+12,GBR-R12,United Kingdom,High income,79.025,81.525,83.325,74.875,7.4,13.9,True,False,False,Not recovered,48.9894
+13,IRL-R01,Ireland,High income,62.9,63.375,84.85,76.45,7.4,11.175,True,True,False,Partly recovered,30.4567
+14,IRL-R02,Ireland,High income,68.1,67.25,83.075,71.9,6.825,10.65,True,False,False,Not recovered,34.7478
+15,IRL-R03,Ireland,High income,64.725,65.15,79.725,65.825,7.55,10.425,True,False,False,Not recovered,27.7572
+16,IRL-R04,Ireland,High income,68.575,64.275,85.6,75.875,8.875,12.175,True,False,False,Not recovered,24.272
+17,IRL-R05,Ireland,High income,68.675,66.875,86.25,73.575,6.45,9.375,True,False,False,Not recovered,30.0222
+18,IRL-R06,Ireland,High income,67.2,67.975,84.625,75.85,7.825,11.275,True,False,False,Not recovered,27.2294
+19,IRL-R07,Ireland,High income,64.95,62.5,83.775,75.175,8.0,12.475,True,False,False,Not recovered,33.1015
+20,IRL-R08,Ireland,High income,71.3,72.35,81.075,69.825,8.375,11.95,True,False,False,Not recovered,28.2813
+21,FRA-R01,France,High income,72.325,72.2,85.2,74.575,11.9,21.125,True,False,False,Not recovered,44.9958
+22,FRA-R02,France,High income,78.175,76.325,83.95,72.7,8.625,13.775,True,False,False,Not recovered,36.5555
+23,FRA-R03,France,High income,80.325,79.175,84.35,74.025,9.675,16.1,True,False,False,Not recovered,39.3245
+24,FRA-R04,France,High income,76.875,75.925,86.575,76.525,9.175,16.45,True,False,False,Not recovered,45.45
+25,FRA-R05,France,High income,72.375,72.9,86.7,77.75,11.95,17.725,True,False,False,Not recovered,29.3247
+26,FRA-R06,France,High income,80.625,78.975,87.725,78.75,8.8,15.05,True,False,False,Not recovered,40.6268
+27,FRA-R07,France,High income,76.95,76.9,84.575,76.2,9.275,15.65,True,True,False,Partly recovered,39.3178
+28,FRA-R08,France,High income,78.525,78.275,86.65,78.875,9.225,15.125,True,True,False,Partly recovered,36.4648
+29,DEU-R01,Germany,High income,79.15,80.325,87.325,77.625,9.2,8.95,True,False,True,Partly recovered,4.1953
+30,DEU-R02,Germany,High income,78.325,76.025,83.8,70.55,9.075,9.55,True,False,True,Partly recovered,10.5228
+31,DEU-R03,Germany,High income,72.85,74.95,84.45,76.65,9.625,10.3,True,True,True,Recovered,8.1246
+32,DEU-R04,Germany,High income,73.5,77.1,83.85,78.175,7.575,7.425,True,True,True,Recovered,2.3939
+33,DEU-R05,Germany,High income,72.05,72.35,85.475,76.6,7.8,7.95,True,False,True,Partly recovered,6.1531
+34,DEU-R06,Germany,High income,73.2,74.45,86.575,76.725,9.15,9.1,True,False,True,Partly recovered,5.4155
+35,DEU-R07,Germany,High income,75.125,75.8,86.825,77.475,8.875,8.45,True,False,True,Partly recovered,2.99
+36,DEU-R08,Germany,High income,73.475,71.9,82.725,73.2,9.3,9.85,True,False,True,Partly recovered,8.714
+37,NLD-R01,Netherlands,High income,67.025,65.075,85.2,75.95,9.975,14.975,True,False,False,Not recovered,30.4911
+38,NLD-R02,Netherlands,High income,68.675,67.55,83.575,75.675,10.25,14.725,True,True,False,Partly recovered,26.5556
+39,NLD-R03,Netherlands,High income,67.05,63.975,83.45,75.85,8.95,14.3,True,True,False,Partly recovered,34.4419
+40,NLD-R04,Netherlands,High income,69.65,65.45,82.775,75.35,7.75,12.275,True,True,False,Partly recovered,33.6786
+41,NLD-R05,Netherlands,High income,65.525,67.925,84.025,73.65,8.0,12.1,True,False,False,Not recovered,31.7988
+42,NLD-R06,Netherlands,High income,71.075,73.325,84.275,77.225,10.1,15.525,True,True,False,Partly recovered,31.0392
+43,NLD-R07,Netherlands,High income,68.425,71.9,84.15,73.525,8.9,14.45,True,False,False,Not recovered,37.4929
+44,NLD-R08,Netherlands,High income,64.175,63.425,85.325,76.85,8.65,12.25,True,True,False,Partly recovered,25.7756
+45,AUT-R01,Austria,High income,73.95,77.225,79.075,64.375,10.1,12.725,True,False,False,Not recovered,22.29
+46,AUT-R02,Austria,High income,74.95,74.0,82.75,68.65,8.425,11.025,True,False,False,Not recovered,23.9499
+47,AUT-R03,Austria,High income,72.625,74.3,78.075,63.575,7.1,9.6,True,False,False,Not recovered,26.8916
+48,AUT-R04,Austria,High income,73.425,75.2,76.625,60.325,8.925,11.85,True,False,False,Not recovered,27.0228
+49,AUT-R05,Austria,High income,73.525,69.6,81.0,65.225,7.05,10.775,True,False,False,Not recovered,36.1561
+50,AUT-R06,Austria,High income,71.225,66.575,82.45,67.825,8.275,11.075,True,False,False,Not recovered,25.7874
+51,AUT-R07,Austria,High income,71.45,71.85,84.2,69.55,8.5,11.825,True,False,False,Not recovered,28.2583
+52,AUT-R08,Austria,High income,67.55,67.275,79.875,66.225,8.075,10.15,True,False,False,Not recovered,21.3929
+53,CHE-R01,Switzerland,High income,68.475,69.15,85.325,76.4,9.5,13.125,True,False,False,Not recovered,24.309
+54,CHE-R02,Switzerland,High income,74.4,74.55,86.4,77.325,7.325,9.525,True,False,False,Not recovered,20.2688
+55,CHE-R03,Switzerland,High income,70.725,71.575,85.4,78.425,9.825,13.075,True,True,False,Partly recovered,20.6232
+56,CHE-R04,Switzerland,High income,72.575,71.325,85.725,79.825,8.025,11.525,True,True,False,Partly recovered,25.2481
+57,CHE-R05,Switzerland,High income,69.775,70.825,82.9,76.4,8.65,11.625,True,True,False,Partly recovered,21.1169
+58,CHE-R06,Switzerland,High income,72.95,72.75,85.675,80.575,7.9,10.375,True,True,False,Partly recovered,18.6409
+59,CHE-R07,Switzerland,High income,73.95,70.175,82.725,78.675,7.2,8.95,True,True,False,Partly recovered,14.6006
+60,CHE-R08,Switzerland,High income,74.375,72.775,81.325,72.2,8.95,12.05,True,False,False,Not recovered,22.9286
+61,SWE-R01,Sweden,High income,75.525,77.9,76.75,67.075,9.675,9.8,True,False,True,Partly recovered,6.9489
+62,SWE-R02,Sweden,High income,75.625,75.625,77.425,64.875,8.15,8.425,True,False,True,Partly recovered,9.7917
+63,SWE-R03,Sweden,High income,71.8,68.25,75.3,67.45,9.225,9.5,True,False,True,Partly recovered,6.703
+64,SWE-R04,Sweden,High income,74.7,75.175,68.55,59.675,9.325,9.85,True,False,True,Partly recovered,9.2884
+65,SWE-R05,Sweden,High income,76.55,75.075,72.575,64.3,7.975,7.675,True,False,True,Partly recovered,3.8201
+66,SWE-R06,Sweden,High income,73.6,71.975,76.925,69.425,8.325,7.875,True,True,True,Recovered,2.1722
+67,SWE-R07,Sweden,High income,78.025,78.55,74.275,64.625,9.775,10.1,True,False,True,Partly recovered,8.1585
+68,SWE-R08,Sweden,High income,80.5,79.0,78.35,68.95,8.425,8.475,True,False,True,Partly recovered,6.2955
+69,NOR-R01,Norway,High income,70.425,72.1,85.025,77.225,7.725,7.85,True,True,True,Recovered,5.3959
+70,NOR-R02,Norway,High income,64.575,65.75,85.325,77.15,8.625,8.975,True,True,True,Recovered,6.8195
+71,NOR-R03,Norway,High income,72.8,72.125,85.7,77.05,7.95,8.3,True,False,True,Partly recovered,7.2479
+72,NOR-R04,Norway,High income,67.75,68.55,85.85,75.35,9.05,8.85,True,False,True,Partly recovered,5.0103
+73,NOR-R05,Norway,High income,73.85,67.65,89.225,81.55,7.925,8.175,True,True,True,Recovered,5.8782
+74,NOR-R06,Norway,High income,72.2,71.475,87.35,79.15,6.975,7.3,True,True,True,Recovered,7.0235
+75,NOR-R07,Norway,High income,63.55,67.025,83.425,71.075,6.95,6.975,True,False,True,Partly recovered,7.5817
+76,NOR-R08,Norway,High income,66.65,68.45,85.475,74.8,6.8,6.475,True,False,True,Partly recovered,3.8548
+77,DNK-R01,Denmark,High income,75.175,76.925,85.05,76.45,10.7,10.3,True,False,True,Partly recovered,3.1867
+78,DNK-R02,Denmark,High income,75.65,73.525,87.275,78.675,8.45,9.225,True,True,True,Recovered,9.5128
+79,DNK-R03,Denmark,High income,74.675,75.95,87.0,78.85,8.0,7.925,True,True,True,Recovered,4.2152
+80,DNK-R04,Denmark,High income,78.075,78.15,81.975,71.925,8.9,9.375,True,False,True,Partly recovered,8.7985
+81,DNK-R05,Denmark,High income,76.675,75.0,82.975,72.775,11.25,11.35,True,False,True,Partly recovered,6.5909
+82,DNK-R06,Denmark,High income,77.85,80.3,84.625,75.575,8.95,8.85,True,False,True,Partly recovered,4.7885
+83,DNK-R07,Denmark,High income,79.2,79.0,83.7,75.925,7.45,8.375,True,True,False,Partly recovered,10.8526
+84,DNK-R08,Denmark,High income,79.75,77.825,82.775,72.425,6.575,7.05,True,False,True,Partly recovered,9.8641
+85,FIN-R01,Finland,High income,74.975,75.525,89.05,85.15,9.4,9.2,True,True,True,Recovered,1.126
+86,FIN-R02,Finland,High income,80.8,80.85,88.3,80.575,8.15,7.975,True,True,True,Recovered,3.3007
+87,FIN-R03,Finland,High income,78.975,75.275,90.1,83.675,7.5,7.825,True,True,True,Recovered,5.7321
+88,FIN-R04,Finland,High income,75.025,74.025,90.25,85.0,9.5,10.025,True,True,True,Recovered,5.6717
+89,FIN-R05,Finland,High income,79.15,79.125,88.9,82.6,6.825,6.9,True,True,True,Recovered,4.0928
+90,FIN-R06,Finland,High income,69.85,70.35,89.775,80.65,9.3,9.55,True,False,True,Partly recovered,6.4262
+91,FIN-R07,Finland,High income,74.725,76.425,88.4,82.725,8.725,9.075,True,True,True,Recovered,5.2156
+92,FIN-R08,Finland,High income,75.7,74.825,89.85,83.575,8.525,8.35,True,True,True,Recovered,2.4655
+93,ESP-R01,Spain,High income,81.725,78.95,88.1,79.175,9.375,13.6,True,False,False,Not recovered,27.5986
+94,ESP-R02,Spain,High income,77.9,79.125,88.25,78.075,9.8,12.05,True,False,False,Not recovered,17.2445
+95,ESP-R03,Spain,High income,81.375,80.475,82.825,74.3,9.325,12.225,True,False,False,Not recovered,20.696
+96,ESP-R04,Spain,High income,80.85,81.625,86.35,78.3,10.525,13.5,True,True,False,Partly recovered,18.7943
+97,ESP-R05,Spain,High income,83.4,85.325,84.5,74.0,8.925,11.8,True,False,False,Not recovered,22.3195
+98,ESP-R06,Spain,High income,79.325,81.45,87.625,79.875,8.125,11.275,True,True,False,Partly recovered,23.8069
+99,ESP-R07,Spain,High income,81.3,80.725,86.625,79.7,8.3,11.525,True,True,False,Partly recovered,23.4248
+100,ESP-R08,Spain,High income,78.45,79.475,82.1,72.95,9.425,13.725,True,False,False,Not recovered,28.3841
+101,ITA-R01,Italy,High income,73.825,76.825,79.2,70.3,8.575,12.775,True,False,False,Not recovered,30.1085
+102,ITA-R02,Italy,High income,78.625,73.8,80.8,72.25,10.9,14.675,True,False,False,Not recovered,22.6074
+103,ITA-R03,Italy,High income,75.875,72.2,84.6,77.6,9.375,13.95,True,True,False,Partly recovered,28.5371
+104,ITA-R04,Italy,High income,76.65,73.65,83.825,74.825,8.45,11.45,True,False,False,Not recovered,23.1198
+105,ITA-R05,Italy,High income,77.25,74.6,83.925,74.15,10.05,14.15,True,False,False,Not recovered,26.2217
+106,ITA-R06,Italy,High income,75.125,77.8,87.225,81.175,9.25,12.85,True,True,False,Partly recovered,22.9275
+107,ITA-R07,Italy,High income,77.725,79.925,87.125,78.525,11.25,15.825,True,True,False,Partly recovered,25.2688
+108,ITA-R08,Italy,High income,80.3,77.55,81.95,72.875,13.0,19.0,True,False,False,Not recovered,28.6138
+109,USA-R01,United States,High income,68.825,68.475,87.65,80.325,5.9,7.775,True,True,False,Partly recovered,20.0684
+110,USA-R02,United States,High income,69.85,72.425,84.375,76.9,6.0,8.1,True,True,False,Partly recovered,21.9296
+111,USA-R03,United States,High income,72.5,71.175,81.85,73.275,4.675,6.725,True,False,False,Not recovered,27.1634
+112,USA-R04,United States,High income,67.525,63.35,84.225,73.8,6.15,8.575,True,False,False,Not recovered,25.9042
+113,USA-R05,United States,High income,75.775,74.325,80.825,71.075,5.375,7.1,True,False,False,Not recovered,22.0781
+114,USA-R06,United States,High income,68.975,68.075,82.7,73.475,5.55,7.375,True,False,False,Not recovered,22.0188
+115,USA-R07,United States,High income,71.95,69.6,82.6,71.3,6.05,8.1,True,False,False,Not recovered,23.7823
+116,USA-R08,United States,High income,72.075,69.5,85.7,79.1,5.875,7.575,True,True,False,Partly recovered,18.3187
+117,USA-R09,United States,High income,65.1,66.975,82.95,72.6,6.45,8.35,True,False,False,Not recovered,20.9674
+118,USA-R10,United States,High income,70.475,68.65,82.725,72.575,5.95,7.9,True,False,False,Not recovered,22.5213
+119,USA-R11,United States,High income,71.225,69.525,82.2,70.75,5.475,7.825,True,False,False,Not recovered,28.4259
+120,USA-R12,United States,High income,63.325,66.525,84.45,73.075,6.1,7.775,True,False,False,Not recovered,20.4643
+121,CAN-R01,Canada,High income,70.3,75.0,89.025,80.575,7.475,10.4,True,True,False,Partly recovered,24.3111
+122,CAN-R02,Canada,High income,71.75,70.675,86.3,76.975,7.075,9.35,True,False,False,Not recovered,21.4804
+123,CAN-R03,Canada,High income,73.4,72.75,90.725,84.3,6.625,8.5,True,True,False,Partly recovered,17.6919
+124,CAN-R04,Canada,High income,69.625,71.575,87.075,79.1,5.975,8.2,True,True,False,Partly recovered,23.1986
+125,CAN-R05,Canada,High income,66.775,69.825,88.0,78.1,6.825,10.2,True,False,False,Not recovered,30.3503
+126,CAN-R06,Canada,High income,67.525,66.15,88.65,81.525,5.775,8.5,True,True,False,Partly recovered,27.6117
+127,CAN-R07,Canada,High income,75.825,73.05,88.25,79.225,7.175,10.3,True,False,False,Not recovered,26.8903
+128,CAN-R08,Canada,High income,73.7,73.625,88.525,80.275,6.975,9.45,True,True,False,Partly recovered,22.4016
+129,AUS-R01,Australia,High income,75.625,76.1,75.7,66.425,8.975,10.85,True,False,False,Not recovered,16.5718
+130,AUS-R02,Australia,High income,75.3,77.65,66.1,54.625,9.7,11.025,True,False,False,Not recovered,15.5099
+131,AUS-R03,Australia,High income,73.175,72.875,72.525,66.15,7.75,9.125,True,True,False,Partly recovered,13.266
+132,AUS-R04,Australia,High income,75.125,76.25,74.525,65.05,7.375,9.3,True,False,False,Not recovered,19.4078
+133,AUS-R05,Australia,High income,77.325,75.775,69.175,62.075,7.6,8.8,True,False,False,Not recovered,13.0266
+134,AUS-R06,Australia,High income,73.375,73.4,78.55,71.375,7.775,8.675,True,True,False,Partly recovered,10.3549
+135,AUS-R07,Australia,High income,77.55,79.2,75.725,65.275,10.25,11.65,True,False,False,Not recovered,13.7292
+136,AUS-R08,Australia,High income,76.15,77.925,68.825,58.9,8.525,10.225,True,False,False,Not recovered,17.181
+137,NZL-R01,New Zealand,High income,72.275,73.5,81.675,72.975,7.15,7.425,True,False,True,Partly recovered,7.2491
+138,NZL-R02,New Zealand,High income,72.225,69.8,81.025,74.625,5.975,6.35,True,True,True,Recovered,7.0875
+139,NZL-R03,New Zealand,High income,69.425,71.5,83.6,78.225,6.85,7.975,True,True,False,Partly recovered,11.4264
+140,NZL-R04,New Zealand,High income,74.625,75.275,83.8,76.4,6.0,6.8,True,True,False,Partly recovered,11.0819
+141,NZL-R05,New Zealand,High income,72.75,73.65,86.175,79.575,5.95,6.475,True,True,True,Recovered,8.2412
+142,NZL-R06,New Zealand,High income,75.1,71.45,84.925,76.8,5.25,5.95,True,True,False,Partly recovered,11.4503
+143,NZL-R07,New Zealand,High income,79.2,79.175,80.925,72.3,6.4,6.825,True,False,True,Partly recovered,8.6493
+144,NZL-R08,New Zealand,High income,74.6,74.075,85.1,79.025,6.475,6.3,True,True,True,Recovered,2.218
+145,JPN-R01,Japan,High income,61.925,61.475,82.4,71.625,8.775,9.525,True,False,True,Partly recovered,10.8117
+146,JPN-R02,Japan,High income,64.325,63.175,80.325,68.4,9.5,10.2,True,False,True,Partly recovered,11.1072
+147,JPN-R03,Japan,High income,62.75,65.05,78.225,67.625,8.025,9.025,True,False,False,Not recovered,13.0059
+148,JPN-R04,Japan,High income,72.3,74.15,81.225,70.775,9.05,10.425,True,False,False,Not recovered,14.0294
+149,JPN-R05,Japan,High income,61.475,62.3,82.275,72.025,8.825,9.35,True,False,True,Partly recovered,9.2036
+150,JPN-R06,Japan,High income,69.725,68.825,82.1,70.2,8.15,9.325,True,False,False,Not recovered,14.4558
+151,JPN-R07,Japan,High income,64.975,64.65,82.675,69.55,11.45,11.5,True,False,True,Partly recovered,8.156
+152,JPN-R08,Japan,High income,67.025,63.475,81.375,69.05,11.0,12.6,True,False,False,Not recovered,14.8457
+153,KOR-R01,South Korea,High income,77.425,75.925,82.05,69.325,13.825,13.975,True,False,True,Partly recovered,8.2969
+154,KOR-R02,South Korea,High income,80.5,75.25,84.4,72.15,11.9,12.8,True,False,True,Partly recovered,11.0386
+155,KOR-R03,South Korea,High income,77.325,78.175,84.825,75.075,13.425,14.475,True,False,True,Partly recovered,9.6577
+156,KOR-R04,South Korea,High income,79.3,78.525,83.35,69.275,11.575,13.175,True,False,False,Not recovered,15.3548
+157,KOR-R05,South Korea,High income,73.5,73.425,83.275,73.35,12.475,13.925,True,False,False,Not recovered,11.7708
+158,KOR-R06,South Korea,High income,73.475,76.75,82.5,66.2,12.7,14.05,True,False,False,Not recovered,15.1937
+159,KOR-R07,South Korea,High income,77.175,73.95,84.775,69.45,11.575,13.4,True,False,False,Not recovered,16.922
+160,KOR-R08,South Korea,High income,78.8,76.75,86.575,74.05,14.0,16.65,True,False,False,Not recovered,16.6979
+161,BRA-R01,Brazil,Upper middle income,74.0,74.975,79.025,68.45,11.575,15.275,True,False,False,Not recovered,22.6736
+162,BRA-R02,Brazil,Upper middle income,74.975,78.075,79.45,69.725,14.85,19.45,True,False,False,Not recovered,21.6084
+163,BRA-R03,Brazil,Upper middle income,85.125,81.475,72.7,61.35,12.3,16.65,True,False,False,Not recovered,25.489
+164,BRA-R04,Brazil,Upper middle income,80.3,80.425,71.75,64.225,12.85,15.775,True,False,False,Not recovered,16.6252
+165,MEX-R01,Mexico,Upper middle income,67.4,65.3,76.075,68.85,9.85,13.85,True,True,False,Partly recovered,25.0532
+166,MEX-R02,Mexico,Upper middle income,69.125,69.775,72.625,63.375,9.025,12.45,True,False,False,Not recovered,25.3434
+167,MEX-R03,Mexico,Upper middle income,69.325,65.925,74.45,64.125,12.125,14.05,True,False,False,Not recovered,14.8723
+168,MEX-R04,Mexico,Upper middle income,69.175,69.6,80.075,70.225,9.375,12.35,True,False,False,Not recovered,22.0172
+169,TUR-R01,Türkiye,Upper middle income,73.1,75.925,84.175,75.125,8.875,11.375,True,False,False,Not recovered,19.4602
+170,TUR-R02,Türkiye,Upper middle income,73.375,74.025,87.575,82.6,11.725,14.975,True,True,False,Partly recovered,16.6997
+171,TUR-R03,Türkiye,Upper middle income,72.625,74.0,83.1,73.775,11.775,15.725,True,False,False,Not recovered,22.3835
+172,TUR-R04,Türkiye,Upper middle income,71.225,72.0,85.775,75.55,10.5,14.1,True,False,False,Not recovered,23.1032
+173,CHN-R01,China,Upper middle income,67.075,64.725,76.175,59.825,9.45,10.55,True,False,False,Not recovered,16.552
+174,CHN-R02,China,Upper middle income,70.225,70.475,78.625,63.9,9.375,10.0,True,False,True,Partly recovered,12.6974
+175,CHN-R03,China,Upper middle income,71.925,69.1,82.2,70.025,11.25,13.325,True,False,False,Not recovered,16.6279
+176,CHN-R04,China,Upper middle income,65.975,67.75,80.35,66.2,10.3,12.375,True,False,False,Not recovered,18.878
+177,ZAF-R01,South Africa,Upper middle income,78.875,76.1,85.675,76.525,14.725,17.025,True,False,False,Not recovered,13.1498
+178,ZAF-R02,South Africa,Upper middle income,70.425,72.15,84.475,72.85,14.175,18.825,True,False,False,Not recovered,23.2829
+179,ZAF-R03,South Africa,Upper middle income,69.1,71.65,85.225,77.25,17.1,22.525,True,True,False,Partly recovered,20.5414
+180,ZAF-R04,South Africa,Upper middle income,76.8,74.725,81.275,69.675,12.4,16.275,True,False,False,Not recovered,22.7613
+181,IND-R01,India,Lower middle income,70.675,69.4,76.475,64.75,9.125,13.35,True,False,False,Not recovered,30.8166
+182,IND-R02,India,Lower middle income,66.85,67.35,73.6,60.7,10.85,13.55,True,False,False,Not recovered,21.206
+183,IND-R03,India,Lower middle income,62.8,61.0,72.075,61.25,11.95,16.125,True,False,False,Not recovered,24.9782
+184,IND-R04,India,Lower middle income,65.0,63.725,71.65,61.125,9.6,13.325,True,False,False,Not recovered,26.7458
+185,NGA-R01,Nigeria,Lower middle income,68.6,70.925,79.725,72.175,12.25,16.25,True,True,False,Partly recovered,21.0616
+186,NGA-R02,Nigeria,Lower middle income,62.35,60.525,79.85,69.15,10.8,12.525,True,False,False,Not recovered,14.6862
+187,NGA-R03,Nigeria,Lower middle income,62.725,65.5,80.775,69.925,10.225,13.15,True,False,False,Not recovered,21.0194
+188,NGA-R04,Nigeria,Lower middle income,67.85,67.175,72.3,61.15,11.575,14.35,True,False,False,Not recovered,19.698
+189,KEN-R01,Kenya,Lower middle income,73.075,72.875,66.825,61.225,11.05,13.95,True,True,False,Partly recovered,17.3122
+190,KEN-R02,Kenya,Lower middle income,70.4,69.525,77.4,71.425,10.875,14.85,True,True,False,Partly recovered,22.1357
+191,KEN-R03,Kenya,Lower middle income,70.25,72.225,70.675,66.675,10.425,14.1,True,True,False,Partly recovered,20.4558
+192,KEN-R04,Kenya,Lower middle income,67.625,71.65,75.45,68.375,10.0,13.3,True,True,False,Partly recovered,21.1885
+193,EGY-R01,Egypt,Lower middle income,45.9,50.15,71.2,58.875,6.95,8.825,True,False,False,Not recovered,22.1444
+194,EGY-R02,Egypt,Lower middle income,50.575,51.55,71.35,59.225,6.8,9.1,True,False,False,Not recovered,25.4086
+195,EGY-R03,Egypt,Lower middle income,55.525,54.125,73.95,60.1,7.575,9.625,True,False,False,Not recovered,22.8958
+196,EGY-R04,Egypt,Lower middle income,56.025,55.075,69.575,56.525,8.05,10.025,True,False,False,Not recovered,21.6454
+197,ETH-R01,Ethiopia,Low income,70.275,70.875,65.6,54.125,11.675,15.675,True,False,False,Not recovered,25.8768
+198,ETH-R02,Ethiopia,Low income,67.6,67.625,76.05,66.55,11.45,16.425,True,False,False,Not recovered,27.9708
+199,ETH-R03,Ethiopia,Low income,63.4,65.05,65.9,55.85,12.7,14.975,True,False,False,Not recovered,16.5819
+200,ETH-R04,Ethiopia,Low income,69.775,68.2,72.35,62.45,9.675,13.15,True,False,False,Not recovered,24.8004
+201,UGA-R01,Uganda,Low income,58.85,55.275,66.9,55.85,11.925,15.8,True,False,False,Not recovered,24.506
+202,UGA-R02,Uganda,Low income,65.875,66.9,66.025,53.8,9.525,12.075,True,False,False,Not recovered,22.6437
+203,UGA-R03,Uganda,Low income,67.85,68.525,65.95,49.525,13.125,18.5,True,False,False,Not recovered,32.9288
+204,UGA-R04,Uganda,Low income,65.8,64.325,69.925,56.025,10.1,13.2,True,False,False,Not recovered,25.2858
+205,MWI-R01,Malawi,Low income,58.65,58.85,61.8,52.5,10.125,14.25,True,False,False,Not recovered,27.8946
+206,MWI-R02,Malawi,Low income,61.6,56.325,64.5,50.6,12.775,17.4,True,False,False,Not recovered,28.877
+207,MWI-R03,Malawi,Low income,60.55,59.45,67.225,57.725,9.65,12.75,True,False,False,Not recovered,23.128
+208,MWI-R04,Malawi,Low income,60.375,57.275,58.225,51.675,9.875,13.375,True,False,False,Not recovered,23.3463
+209,RWA-R01,Rwanda,Low income,57.1,56.725,70.325,53.325,9.0,11.8,True,False,False,Not recovered,27.6423
+210,RWA-R02,Rwanda,Low income,55.825,56.7,66.575,48.6,9.575,12.05,True,False,False,Not recovered,26.4241
+211,RWA-R03,Rwanda,Low income,57.525,53.725,67.15,53.375,6.325,8.95,True,False,False,Not recovered,31.0079
+212,RWA-R04,Rwanda,Low income,59.4,61.45,66.4,47.25,8.475,10.025,True,False,False,Not recovered,23.5647

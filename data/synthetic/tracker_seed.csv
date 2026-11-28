@@ -1,0 +1,4 @@
+action_id,system_code,action,tier,metric,baseline,target,owner,start_date,review_date,actual,status,note
+1,GBR-R05,Daily discharge huddles on ICU to cut average stay by 10%,free up,ICU occupancy (%),83.6,80.0,ICU lead,2024-02-05,2024-04-01,78.7,Completed,Before/after comparison only: the spring fall in demand also lowers occupancy
+2,GBR-R05,Order rapid test kits by forecast instead of the usual rule,free up,Rapid test kits ordered per 4 weeks,13105.0,,Procurement lead,2024-12-02,2025-03-03,,In progress,Target to be set from the Step 6 forecast-based order
+3,GBR-R05,Move 3 nurses from a region with spare ICU capacity to staff idle beds,reallocate,ICU occupancy (%),86.3,85.0,Workforce lead,2025-01-06,2025-02-03,,Planned,

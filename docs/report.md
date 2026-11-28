@@ -4,7 +4,7 @@ _Healthcare capacity, supplies and waste · 10Alytics Global Hackathon 2026, Hea
 
 > Synthetic data: all figures are simulated for this challenge and do not describe any real health system.
 
-Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2). Sections 6–7 follow after Steps 4–7.
+Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3) and the section 7 baseline from `notebooks/04_synthetic_data.ipynb` (Step 4). The Optiva comparison in sections 7–8 follows after Steps 5–7.
 
 ## Executive summary
 
@@ -12,7 +12,7 @@ Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2)
 2. **The worst strain came after the shock.** A&E 4-hour performance hit its low in 2022 Q3 (64.6%), during the recovery phase, and in 2024 Q4 was still 8.9 points below its pre-pandemic level (72.2% vs 81.1%).
 3. **Elective recovery split.** Average waits rose from 9.0 weeks in 2019 to 17.0 in 2021. The Nordics and Germany were back near their 2019 levels by late 2022; the UK was still at twice its 2019 level in 2024 (15.5 weeks), 4.0 weeks longer than the EU average.
 4. **The UK spends less and its workforce is more strained.** UK health spending was 86% of the EU average per person (USD 4,781 vs USD 5,537 a year). UK vacancy rates were higher than every EU country in every year (13.6% vs an EU average of 7.2% in 2024), and UK burnout fell 4.2 points after 2022, the smallest fall among the 19 high-income countries.
-5. **Vacancies and burnout move together** (r = 0.58 across 1,484 region-years), and the link holds within single years, not only across the pandemic.
+5. **Few regions fully recovered, and recovery is a national story.** Only 19 of 212 regions were back within 10% of their 2019 A&E and elective-wait levels in 2024, all in high-income countries. Pre-pandemic resources explain about a quarter of the differences and none within countries. In 2024 Q4, 7 of the 10 most strained regions were in the UK.
 
 **Headline recommendation.** Treat recovery as a problem of releasing capacity, not only buying it. Target the regions where strain outlasted the acute phase (A&E performance, elective backlogs, vacancies), act first on options that free up existing capacity and retain staff, and track every action against its baseline. This is the loop Optiva is built to support. The data shows associations, not causes, so each action needs to be tested and reviewed.
 
@@ -80,20 +80,46 @@ Recorded cardiovascular disease and diabetes rose steadily in every WHO region (
 
 Recorded cancer incidence rose 3.5% in high-income countries and fell 11.3% in low-income ones, where all four countries fell. Because "recorded" depends on diagnosis and registration, the fall more likely signals weaker detection than less cancer.
 
-### 6. Capacity, supplies, waste and procurement (Optiva demo)
+### 6. Strain, recovery and efficiency (core objective)
 
-_To follow after Steps 4–7._
+![Associations: all regions vs within countries](figures/15_associations_pooled_vs_within.png)
 
-### 7. Environmental impact (Optiva demo)
+A region's resources do not tell you its strain. Links seen across all regions vanish when regions are compared within the same country and year, where every correlation is between −0.03 and +0.06: for example more staff with shorter waits (r = −0.29) and more vacancies with poorer A&E (r = −0.42). Strain therefore has to be measured directly.
 
-_To follow after Steps 4–7._
+![Strain score by quarter](figures/17_strain_score_by_quarter.png)
+
+The strain score averages five standardised indicators (ICU occupancy, A&E 4-hour reversed, elective wait, vacancy, burnout). It peaked in the recovery phase (0.68, against −0.61 before the pandemic). No region-quarter reached the *act* band (1.0 or more) before the pandemic, against 23.9% in recovery.
+
+![Most strained regions, 2024 Q4](figures/18_most_strained_2024q4.png)
+
+In 2024 Q4, 7 of the 10 most strained regions were in the UK, led by GBR-R05 (1.26), driven mainly by very high vacancy and burnout. 26 regions were among the most strained in at least 75% of all quarters (persistent pressure); 13 were strained only during the acute phase (temporary).
+
+![Recovery by country](figures/19_recovery_by_country.png)
+
+ICU occupancy recovered everywhere, but only 19 regions were back within 10% of 2019 on both A&E and elective waits (7 of them in Finland); 113 were back on neither, including all 16 low-income regions.
+
+![Efficiency by country](figures/20_efficiency_by_country.png)
+
+Spending and staffing explain half of the differences in outcomes between countries. New Zealand and Finland achieve the most for their resources (+0.82); Brazil (−0.79) and Italy (−0.77) the least; the UK slightly better than expected (+0.16).
+
+### 7. Capacity, supplies, waste and procurement (Optiva demo)
+
+![Stock and expiry under the usual ordering rule](figures/24_synthetic_stock_and_expiry.png)
+
+**Baseline (synthetic data).** Under a common just-in-case ordering rule (order for the busiest month of the past year, plus 20%), test kits hold 12–18 weeks of stock. 5.0% of test-kit demand was written off over 2018–2024, peaking at 15.9% in 2022 as orders kept following the 2020 surge. Infusion sets and reagent kits hold about 7 weeks of stock without expiring. The comparison with Optiva's forecast-based ordering follows in Step 6.
+
+### 8. Environmental impact (Optiva demo)
+
+_To follow after Steps 5–7._
 
 ## Method notes
 
 - Group figures are means across region-quarters (or region-years), so each region counts equally. Country comparisons average each country first, then average countries equally; the EU average is the mean of the 10 EU members.
 - Phases follow `date.pandemic_phase`: pre-pandemic 2018 Q1–2020 Q1, acute 2020 Q2–2021 Q3, recovery 2021 Q4–2022 Q4, post-pandemic 2023 Q1–2024 Q4.
 - "Similar" elective change = a rise of 75–125%; "recovered" elective wait = first quarter at or below 110% of the country's 2019 average; "returned" respiratory illness = first quarter after the peak at or below the pre-pandemic mean.
-- Full measures, filters and periods for each finding: `methodology.md` §3.
+- Strain score = mean of five standardised indicators (act ≥ 1.0); recovery = within 10% of the region's 2019 level in 2024; efficiency = actual minus expected outcome index given log spending and staff per 1,000.
+- Synthetic operational data: weekly, anchored to the challenge values; see `synthetic_data_dictionary.md`.
+- Full measures, filters and periods for each finding: `methodology.md` §3–5.
 
 ## Caveats
 
