@@ -4,7 +4,7 @@ _Healthcare capacity, supplies and waste · 10Alytics Global Hackathon 2026, Hea
 
 > Synthetic data: all figures are simulated for this challenge and do not describe any real health system.
 
-Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3) and the section 7 baseline from `notebooks/04_synthetic_data.ipynb` (Step 4). The Optiva comparison in sections 7–8 follows after Steps 5–7.
+Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3) and the section 7 baseline from `notebooks/04_synthetic_data.ipynb` (Step 4). Forecast results (Step 5) are in section 7; the Optiva ordering comparison and environmental impact follow after Steps 6–7.
 
 ## Executive summary
 
@@ -106,7 +106,15 @@ Spending and staffing explain half of the differences in outcomes between countr
 
 ![Stock and expiry under the usual ordering rule](figures/24_synthetic_stock_and_expiry.png)
 
-**Baseline (synthetic data).** Under a common just-in-case ordering rule (order for the busiest month of the past year, plus 20%), test kits hold 12–18 weeks of stock. 5.0% of test-kit demand was written off over 2018–2024, peaking at 15.9% in 2022 as orders kept following the 2020 surge. Infusion sets and reagent kits hold about 7 weeks of stock without expiring. The comparison with Optiva's forecast-based ordering follows in Step 6.
+**Baseline (synthetic data).** Under a common just-in-case ordering rule (order for the busiest month of the past year, plus 20%), test kits hold 12–18 weeks of stock. 5.0% of test-kit demand was written off over 2018–2024, peaking at 15.9% in 2022 as orders kept following the 2020 surge. Infusion sets and reagent kits hold about 7 weeks of stock without expiring.
+
+![Supply forecast accuracy](figures/26_supply_forecast_accuracy.png)
+
+**Forecasts (Step 5).** Optiva's supply forecasts, 1–7 weeks ahead, cut weighted error by 10–34% against the best simple baseline in the 2024 test year (test kits: 11.0% vs 16.6%). They are just as accurate for regions the model never saw. ICU occupancy forecasts beat "same as this week" by 13% four weeks ahead (1.40 vs 1.61 points).
+
+![GBR-R05 ICU forecast](figures/28_gbr05_icu_forecast.png)
+
+For the demo region GBR-R05, the model forecasts about 87% ICU occupancy through January 2025, above the 85% target. The comparison of forecast-based ordering against the usual rule follows in Step 6.
 
 ### 8. Environmental impact (Optiva demo)
 

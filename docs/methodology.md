@@ -92,10 +92,26 @@ Notebook: `notebooks/04_synthetic_data.ipynb`; full column definitions and assum
 
 ## 6. Forecasting (Step 5)
 
-| Target | Horizon | Features | Split | Baseline MAE | Model MAE |
-| --- | --- | --- | --- | --- | --- |
-| ICU occupancy / demand | 4 weeks | | Train 2018–22, valid 2023, test 2024 | | |
-| Supply consumption | 4 weeks | | Train 2018–22, valid 2023, test 2024 | | |
+Notebook: `notebooks/05_forecasting.ipynb`; features and models in `src/forecast.py`; outputs in `data/processed/icu_forecasts.csv.gz`, `data/processed/supply_forecasts.csv.gz` and `models/`.
+
+- **Model:** scikit-learn `HistGradientBoostingRegressor` (the same technique as LightGBM): 400 trees, learning rate 0.05, up to 31 leaves, minimum leaf size 50 (ICU) or 100 (supplies), L2 penalty 1.0, random state 0. Direct multi-horizon: horizon is a feature, so one model covers all horizons.
+- **Targets:** ICU = change in occupancy from the origin week (the forecast adds it back); supplies = weekly use ÷ average use of the last 4 weeks (the forecast multiplies back), so one model fits regions of very different size.
+- **Features (16 each, all known at the origin week):**
+  - ICU: occupancy now and 1–3 weeks ago, 4/13/52-week averages, respiratory illness (level, 4-week change, vs its 52-week average), the same week last year and last year's change over the horizon, week of year (sine and cosine), climate zone, horizon.
+  - Supplies: use ratios now and 1–3 weeks ago, 13/52-week averages, respiratory illness (vs 52-week average, 4-week change), ICU beds in use and A&E visits vs their 13-week averages, last year's pattern over the same weeks, week of year, climate zone, item, horizon.
+- **Split by target week:** train ≤ 2022, validate 2023, test 2024. Test results come from a model retrained on 2018–2023. The latest forecasts (origin 30 Dec 2024) come from a model trained on all data.
+- **Metrics:** ICU = mean absolute error in percentage points; supplies = WAPE (sum of absolute errors ÷ sum of actual use).
+- **Unseen regions:** 20% of regions (42, random seed 0) held out of training and tested in 2024.
+
+| Target | Horizon | Best baseline (test 2024) | Model (test 2024) | Improvement |
+| --- | --- | --- | --- | --- |
+| ICU occupancy | 1 week | last value, 0.74 pts | 0.73 pts | 2% |
+| ICU occupancy | 4 weeks | last value, 1.61 pts | 1.40 pts | 13% |
+| Infusion sets | 1–7 weeks | 4-week average, 5.24% | 4.70% | 10% |
+| Lab reagent kits | 1–7 weeks | 4-week average, 5.23% | 4.47% | 14% |
+| Rapid test kits | 1–7 weeks | last year scaled to current level, 16.57% | 11.00% | 34% |
+
+Held-out regions: ICU 1.46 vs 1.45 points (4 weeks ahead); test kits 11.30% vs 11.26%. The synthetic data follows known rules (season, respiratory link), so accuracy on real data will be lower; the pipeline and testing method are what transfer.
 
 ## 7. Decision logic (Step 6)
 

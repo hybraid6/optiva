@@ -1,4 +1,4 @@
-"""Forecasting helpers: baselines first, then ML models that must beat them.
+"""Forecast evaluation and baseline helpers. The forecast features and models live in src/forecast.py.
 
 Split by time, never at random: train 2018-2022, validate 2023, test 2024.
 """
@@ -11,6 +11,12 @@ def mae(actual, predicted) -> float:
     """Mean absolute error."""
     a, p = np.asarray(actual, dtype=float), np.asarray(predicted, dtype=float)
     return float(np.mean(np.abs(a - p)))
+
+
+def wape(actual, predicted) -> float:
+    """Weighted absolute percentage error: total absolute error as % of total actual (fair across regions of different size)."""
+    a, p = np.asarray(actual, dtype=float), np.asarray(predicted, dtype=float)
+    return float(100 * np.abs(a - p).sum() / a.sum())
 
 
 def baseline_last_value(history: pd.Series, horizon: int) -> np.ndarray:

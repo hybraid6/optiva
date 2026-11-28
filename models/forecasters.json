@@ -1,0 +1,77 @@
+{
+  "library": "scikit-learn 1.9.1 HistGradientBoostingRegressor",
+  "trained_on": "synthetic weekly data, all targets 2018-2024",
+  "icu": {
+    "features": [
+      "climate",
+      "h",
+      "occ0",
+      "occ_l1",
+      "occ_l2",
+      "occ_l3",
+      "mean4",
+      "mean13",
+      "mean52",
+      "resp0",
+      "resp_d4",
+      "resp_rel52",
+      "ly_target",
+      "ly_change",
+      "woy_sin",
+      "woy_cos"
+    ],
+    "horizons_weeks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "target": "change in ICU occupancy from the origin week (points)",
+    "test_2024_mae_points": {
+      "1": 0.728,
+      "2": 0.995,
+      "3": 1.213,
+      "4": 1.401
+    }
+  },
+  "supply": {
+    "features": [
+      "climate",
+      "item_code",
+      "h",
+      "r0",
+      "r_l1",
+      "r_l2",
+      "r_l3",
+      "r13",
+      "r52",
+      "resp_rel52",
+      "resp_d4",
+      "icu_rel13",
+      "ae_rel13",
+      "ly_ratio",
+      "woy_sin",
+      "woy_cos"
+    ],
+    "horizons_weeks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "items": {
+      "infusion_set": 0,
+      "lab_reagent_kit": 1,
+      "rapid_test_kit": 2
+    },
+    "target": "weekly use / average use of the last 4 weeks",
+    "test_2024_wape_pct": {
+      "infusion_set": 4.7,
+      "lab_reagent_kit": 4.473,
+      "rapid_test_kit": 10.999
+    }
+  }
+}
