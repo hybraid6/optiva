@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from src.metrics import ITEM_NAMES
+from src.metrics import ITEM_NAMES, rank_phrase, times_phrase
 from src.recommend import OPTION_LIBRARY
 
 AREA_NAMES = {"icu": "ICU", "ae": "A&E", "waits": "Elective waits", "staff": "Staff", "supplies": "Supplies"}
@@ -42,6 +42,24 @@ def _t(kg: float) -> str:
     return f"{abs(kg) / 1e3:,.0f} t CO₂e" if abs(kg) >= 1e4 else f"{abs(kg) / 1e3:,.1f} t CO₂e"
 
 
+def supply_summary(items: pd.DataFrame) -> str:
+    """One line for the flagged supply items, grouped by problem: expiring, low stock, overstock."""
+    out = []
+    exp = items[items["expiring_units"] > 0]
+    out += [f"{ITEM_NAMES[r['item']]}: {int(r['expiring_units']):,} units due to expire in 8 weeks" for _, r in exp.iterrows()]
+    rest = items[items["expiring_units"] == 0]
+    low = rest[rest["cover_weeks"] <= 8]
+    out += [f"{ITEM_NAMES[r['item']]}: only {r['cover_weeks']:.1f} weeks of stock" for _, r in low.iterrows()]
+    over = rest[rest["cover_weeks"] > 8]
+    if len(over):
+        names = [ITEM_NAMES[i].lower() for i in over["item"]]
+        names = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        lo, hi = over["cover_weeks"].min(), over["cover_weeks"].max()
+        weeks = f"{lo:.1f}" if abs(hi - lo) < 0.05 else f"{lo:.1f}–{hi:.1f}"
+        out.append(f"{names[0].upper() + names[1:]} overstocked ({weeks} weeks of stock)")
+    return "; ".join(out)
+
+
 def build(code: str, place: str, week: pd.Timestamp, levels: dict, demand: pd.DataFrame, cap_now: pd.DataFrame,
           system_id: int, icu_peak: float, plan: dict | None, supplies: pd.DataFrame, transfers: pd.DataFrame,
           tracker: pd.DataFrame | None, target: float = 85.0) -> Brief:
@@ -53,34 +71,24 @@ def build(code: str, place: str, week: pd.Timestamp, levels: dict, demand: pd.Da
     ae4, ae19 = d["ae_4hr_pct"].tail(4).mean(), b19["ae_4hr_pct"].mean()
     w4, w19 = d["elective_median_wait_weeks"].tail(4).mean(), b19["elective_median_wait_weeks"].mean()
     me = cap_now[cap_now["system_id"] == system_id].iloc[0]
+    # Staff: describe whichever of vacancy and burnout ranks worse among all regions
     vac_rank = int((cap_now["vacancy_rate_pct"] < me["vacancy_rate_pct"]).sum())
+    burn_rank = int((cap_now["burnout_index"] < me["burnout_index"]).sum())
+    if burn_rank > vac_rank:
+        staff_line = f"Burnout {me['burnout_index']:.0f} out of 100, {rank_phrase(me['burnout_index'], cap_now['burnout_index'])}"
+    else:
+        staff_line = f"Vacancy rate {me['vacancy_rate_pct']:.1f}%, {rank_phrase(me['vacancy_rate_pct'], cap_now['vacancy_rate_pct'])}"
+    waits_x = f"{times_phrase(w4 / w19)} the 2019 level" if w4 / w19 >= 1.5 else f"{100 * (w4 - w19) / w19:.0f}% above 2019"
 
     sup = supplies.copy()
     sup["rank"] = sup["level"].map({"normal": 0, "watch": 1, "act": 2})
-
-    def supply_text(items: pd.DataFrame) -> str:
-        """Group the flagged items by problem: expiring, low stock, overstock."""
-        out_ = []
-        exp = items[items["expiring_units"] > 0]
-        out_ += [f"{ITEM_NAMES[r['item']]}: {int(r['expiring_units']):,} units due to expire in 8 weeks" for _, r in exp.iterrows()]
-        rest = items[items["expiring_units"] == 0]
-        low = rest[rest["cover_weeks"] <= 8]
-        out_ += [f"{ITEM_NAMES[r['item']]}: only {r['cover_weeks']:.1f} weeks of stock" for _, r in low.iterrows()]
-        over = rest[rest["cover_weeks"] > 8]
-        if len(over):
-            names = [ITEM_NAMES[i].lower() for i in over["item"]]
-            names = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-            lo, hi = over["cover_weeks"].min(), over["cover_weeks"].max()
-            weeks = f"{lo:.1f}" if abs(hi - lo) < 0.05 else f"{lo:.1f}–{hi:.1f}"
-            out_.append(f"{names[0].upper() + names[1:]} overstocked ({weeks} weeks of stock)")
-        return "; ".join(out_)
 
     text = {
         "icu": (f"ICU forecast {icu_peak:.1f}% vs {target:.0f}% target" if icu_peak > target * 0.95
                 else f"ICU occupancy up 3 weeks in a row (forecast {icu_peak:.1f}%)"),
         "ae": f"A&E 4-hour {ae4:.1f}% ({100 * (ae19 - ae4) / ae19:.0f}% below 2019)" if ae4 < ae19 else f"A&E 4-hour {ae4:.1f}% (at or above 2019)",
-        "waits": f"Elective wait {w4:.1f} weeks ({w4 / w19:.1f}× 2019)",
-        "staff": f"Vacancy {me['vacancy_rate_pct']:.1f}%, higher than {vac_rank} of {len(cap_now)} regions",
+        "waits": f"Elective wait {w4:.1f} weeks, {waits_x}",
+        "staff": staff_line,
     }
     flagged_sup = sup[sup["level"] != "normal"].sort_values("rank", ascending=False)
 
@@ -90,7 +98,7 @@ def build(code: str, place: str, week: pd.Timestamp, levels: dict, demand: pd.Da
         if lv == "normal":
             continue
         if area == "supplies":
-            line = supply_text(flagged_sup[flagged_sup["level"] == lv])
+            line = supply_summary(flagged_sup[flagged_sup["level"] == lv])
         else:
             line = text[area]
         (issues if lv == "act" else watch).append((lv, area, line))
@@ -136,9 +144,9 @@ def build(code: str, place: str, week: pd.Timestamp, levels: dict, demand: pd.Da
     elif issues:
         lead = issues[0][1]
         headline = {
-            "waits": f"Elective waits need action: {w4:.1f} weeks, {w4 / w19:.1f}× the 2019 level.",
+            "waits": f"Elective waits need action: {w4:.1f} weeks, {waits_x}.",
             "ae": f"A&E needs action: {ae4:.1f}% seen within 4 hours, {100 * (ae19 - ae4) / ae19:.0f}% below 2019.",
-            "staff": f"Staffing needs action: vacancy {me['vacancy_rate_pct']:.1f}%, higher than {vac_rank} of {len(cap_now)} regions.",
+            "staff": f"Staffing needs action: {staff_line[0].lower() + staff_line[1:]}.",
             "supplies": f"Supplies need action: {issues[0][2]}.",
             "icu": f"ICU needs action: forecast {icu_peak:.1f}% against the {target:.0f}% target.",
         }[lead]

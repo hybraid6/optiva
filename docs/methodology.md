@@ -131,6 +131,11 @@ Notebook: `notebooks/06_decision_logic.ipynb`. Rules in `src/metrics.py`, option
 | Supplies | Threshold | Units projected to expire in the next 8 weeks (stock used oldest first, at the forecast rate) | Any | > 5% of stock |
 | Supplies | Threshold | Overstock | > 8 weeks of stock | — |
 
+**Why these thresholds.**
+- The 85% ICU target is the usual planning rule of thumb for bed occupancy. In a stochastic simulation of an English acute hospital, the risk of having no bed for an emergency admission became noticeable above about 85% average occupancy, and regular bed shortages and periodic crises followed at 90% or more ([Bagust, Place and Posnett 1999, BMJ 319:155–158](https://doi.org/10.1136/bmj.319.7203.155)).
+- The figure is debated. It comes from one modelled system, and critics argue that the right level depends on each unit's size and pattern of demand ([Bain, Taylor, McDonnell and Georgiou 2010, Med J Aust 192(1), "Myths of ideal hospital occupancy"](https://www.mja.com.au/journal/2010/192/1/myths-ideal-hospital-occupancy)). ICUs are small units with variable demand, so the target is a setting in the app.
+- The other thresholds are team defaults. The 10% own-baseline rule matches the definition of "recovered" in §4, 20% marks clearly not recovered, and the staff percentiles mark the worst quarter and the worst tenth of regions. The supply rules follow from the lead time and the 4-week order cycle. All are in `RULES` and adjustable.
+
 Levels: normal < watch < act. An area takes its worst rule, and a region's overall level is its worst area. `act_areas` counts the areas at *act* and is used to rank regions. Supplies are flagged for the latest week only.
 
 **ICU early-warning check.** An event is weekly occupancy above 85% in 2024 (148 region-weeks). A warning *h* weeks ahead is a backtest forecast, made *h* weeks earlier, above 85% (*act*) or above 80.75% (*watch* or *act*). The comparison is "occupancy is above 85% now". *Act*, 4 weeks ahead: 61% of events caught and 71% of warnings came true, against 57% and 64% for "now". One week ahead: 78% / 80% against 79% / 81%.
@@ -203,7 +208,7 @@ Costs are in USD, and euros are converted at the 2024 ECB average. Results are r
 | `rapid_test_kit_waste_kg` | 0.01 | 0.006–0.04 | kg waste per test | published | [The Conversation: 10 g of non-recyclable plastic per kit. Range: 6-40 g across 21 kits (Wohrle, Street and Kersaudy-Kerhoas, Bull World Health Organ)](https://theconversation.com/covid-19-home-testing-kits-should-we-be-worried-about-their-environmental-impact-174174). |
 
 Other assumptions:
-- The ICU target is 85% (adjustable).
+- The ICU target is 85% (adjustable), the planning rule of thumb from Bagust et al. (1999); see §7, "Why these thresholds".
 - Shorter stays are capped at 10% by default, below the published 12.8% of avoidable ICU time.
 - Forecast windows are 4 weeks (ICU) and 5–6 weeks (supplies).
 - The supply items' use rates, shelf lives and lead times are as in `synthetic_data_dictionary.md`.

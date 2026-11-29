@@ -39,6 +39,15 @@ st.markdown(f"""
 | Staff | Vacancy rate and burnout vs all regions that week | worse than {RULES['benchmark_watch_pctile']}% of regions | worse than {RULES['benchmark_act_pctile']}% |
 | Supplies | Weeks of stock vs lead time; stock due to expire in {RULES['expiry_window_weeks']} weeks; overstock | under lead time + 2 weeks; any expiry; over {RULES['overstock_weeks']} weeks | under lead time + 1 week; expiry over 5% of stock |
 """)
+st.markdown("""
+**Why 85%?** It is the usual planning rule of thumb for bed occupancy. In a simulation of an English acute hospital, the risk of
+having no bed for an emergency patient became noticeable above about 85% average occupancy, with regular shortages at 90% or more
+([Bagust, Place and Posnett, BMJ 1999](https://doi.org/10.1136/bmj.319.7203.155)). Critics argue that no single level suits every
+unit, because the right one depends on its size and pattern of demand
+([Bain et al., Med J Aust 2010](https://www.mja.com.au/journal/2010/192/1/myths-ideal-hospital-occupancy)), so the target is a
+setting on the Recommendations page. The other thresholds are team defaults, chosen to match the definitions in the analysis
+(for example, "recovered" means within 10% of 2019).
+""")
 
 st.subheader("Data")
 st.markdown(f"""

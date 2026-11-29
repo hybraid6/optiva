@@ -12,17 +12,6 @@ wk = ui.latest_week()
 levels = ui.area_levels().set_index("system_id")
 lv = levels.loc[R.id]
 
-ui.page_header("Weekly overview", f"{ui.esc(R.code)} · {ui.esc(R.area_type)} region, {ui.esc(R.country)} · week of {wk:%d %B %Y}")
-
-n_act = int(lv["act_areas"])
-top_l, top_r = st.columns([4, 1], vertical_alignment="center")
-top_l.markdown(f'{ui.pill(lv["overall"], "Overall: " + ui.STATUS[lv["overall"]]["label"])} &nbsp; '
-               f'<span class="opt-muted">{n_act} of 5 areas need action this week</span>', unsafe_allow_html=True)
-open_brief = top_r.button("Weekly brief", icon=":material/description:", type="primary",
-                          help="A one-page note for the board, built from the numbers on these pages.")
-st.write("")
-
-# ---------- KPI cards ----------
 dem = ui.weekly("demand")
 cap = ui.weekly("capacity")
 d = dem[dem["system_id"] == R.id].sort_values("week_start")
@@ -37,6 +26,27 @@ sup = ui.processed("supply_recommendations")
 sup = sup[sup["system_id"] == R.id].copy()
 sup["rank"] = sup["level"].map({"normal": 0, "watch": 1, "act": 2})
 top_item = sup.sort_values(["rank", "expiring_units", "cover_weeks"], ascending=False).iloc[0]
+plans = ui.processed("icu_recommendations")
+plan = plans[plans["system_id"] == R.id]
+
+# The weekly brief, built every run so its headline can lead the page
+b = brief.build(
+    R.code, f"{R.area_type}, {R.country}", wk, {a: lv[a] for a in ui.AREAS}, d, cap[cap["week_start"] == wk], R.id, icu_fc,
+    plan.iloc[0].to_dict() if len(plan) else None, sup, ui.processed("supply_transfers"),
+    st.session_state.get("tracker_current", ui.tracker_seed()))
+
+# ---------- Header and headline ----------
+ui.page_header("Weekly overview", f"{ui.esc(R.code)} · {ui.esc(R.area_type)} region, {ui.esc(R.country)} · week of {wk:%d %B %Y}")
+n_act = int(lv["act_areas"])
+top_l, top_r = st.columns([5, 1], vertical_alignment="center")
+top_l.markdown(f'<div class="opt-headline">{ui.esc(b.headline)}</div>'
+               f'<div style="margin-top:8px">{ui.pill(lv["overall"], "Overall: " + ui.STATUS[lv["overall"]]["label"])} &nbsp; '
+               f'<span class="opt-muted">{n_act} of 5 areas need action this week</span></div>', unsafe_allow_html=True)
+open_brief = top_r.button("Weekly brief", icon=":material/description:", type="primary",
+                          help="A one-page note for the board, built from the numbers on these pages.")
+st.markdown(f'<div class="opt-key">{ui.pill("act")} needs action this week &nbsp;&nbsp; {ui.pill("watch")} keep an eye on it '
+            f'&nbsp;&nbsp; {ui.pill("normal")} on track</div>', unsafe_allow_html=True)
+st.write("")
 
 cards = [
     ("ICU occupancy", f"{last.icu_occupancy_pct:.1f}%",
@@ -49,6 +59,7 @@ cards = [
      f"{ITEM_NAMES[top_item['item']]} in stock and on order"
      + (f" · <b>{int(top_item.expiring_units):,}</b> due to expire" if top_item.expiring_units else ""), lv["supplies"]),
 ]
+# ---------- KPI cards ----------
 cols = st.columns(5)
 for col, (label, value, sub, level) in zip(cols, cards):
     col.markdown(ui.kpi_card(label, value, sub, level), unsafe_allow_html=True)
@@ -63,16 +74,30 @@ with left:
     if issues.empty:
         st.success("Nothing flagged this week.")
     else:
-        rows = "".join(f'<div class="opt-row"><div>{ui.pill(r.level)}</div><div class="area">{ui.AREA_NAMES[r.area]}</div>'
-                       f'<div class="txt">{ui.esc(r.reason)}</div></div>' for r in issues.itertuples())
-        ui.card(rows)
-    st.caption("Every flag states its rule and numbers. Rules and thresholds: About & method.")
+        rows = []
+        for area in ["icu", "supplies", "waits", "ae", "staff"]:
+            f_ = issues[issues["area"] == area]
+            if f_.empty:
+                continue
+            level = "act" if (f_["level"] == "act").any() else "watch"
+            if area == "supplies":
+                text = brief.supply_summary(sup[sup["level"] != "normal"]) + "."
+            else:
+                parts = [r.rstrip(".") for r in f_.sort_values("level", kind="stable").reason]
+                # one sentence per area, without repeating the area name the row already shows
+                parts = [p_.removeprefix("A&E: ").removeprefix("Elective waits: ").removeprefix("Staff ") for p_ in parts]
+                parts = parts[:1] + [p_.removeprefix("ICU ") for p_ in parts[1:]]
+                text = "; ".join(parts) + "."
+                text = text[0].upper() + text[1:]
+            rows.append((level, area, text))
+        rows.sort(key=lambda x: x[0] != "act")
+        ui.card("".join(f'<div class="opt-row"><div>{ui.pill(lv_)}</div><div class="area">{ui.AREA_NAMES[a]}</div>'
+                        f'<div class="txt">{ui.esc(t)}</div></div>' for lv_, a, t in rows))
+    st.caption("Every flag states its numbers. The full rules and thresholds are on About & method.")
 
 # ---------- Recommended next step ----------
 with right:
     st.subheader("Recommended next step")
-    plans = ui.processed("icu_recommendations")
-    plan = plans[plans["system_id"] == R.id]
     if not plan.empty:
         p = plan.iloc[0]
         hours = p.stay_cut_pct / 100 * p.avg_icu_stay_days * 24
@@ -84,12 +109,12 @@ with right:
         if p.beds_buy > 0:
             steps.append(f"add <b>{p.beds_buy:.0f}</b> beds")
         ui.card(
-            f'{ui.tier_tag("free up")} &nbsp;<span class="opt-muted">ICU forecast {p.icu_peak_forecast_pct:.1f}%, gap of {p.gap_beds:.0f} beds</span>'
+            f'{ui.tier_tag("free up")} &nbsp;<span class="opt-muted">ICU forecast {p.icu_peak_forecast_pct:.1f}% against the 85% target</span>'
             f'<div class="opt-big" style="margin-top:8px">To get back to 85%: {", then ".join(steps)}.</div>'
-            f'<div class="opt-grid"><div>4-week effect<br><b>{ui.usd(p.cost_usd, signed=True)}</b></div>'
+            f'<div class="opt-grid"><div>Cost over 4 weeks<br><b>{ui.usd(p.cost_usd, signed=True)}</b></div>'
             f'<div>Footprint<br><b>{ui.kg(p.co2e_kg, signed=True)}</b></div>'
-            f'<div>Buying the gap instead<br><b>{p.buy_only_beds:.0f} beds · {ui.usd(p.buy_only_cost_usd)}</b></div>'
-            f'<div>…and<br><b>{ui.kg(p.buy_only_co2e_kg)} · {p.buy_only_nurses_to_hire:.0f} nurses</b></div></div>',
+            f'<div>Buying beds instead<br><b>{p.buy_only_beds:.0f} beds · {ui.usd(p.buy_only_cost_usd)}</b></div>'
+            f'<div>…which also needs<br><b>{p.buy_only_nurses_to_hire:.0f} nurses · {ui.kg(p.buy_only_co2e_kg)}</b></div></div>',
             kind="accent")
         ui.link("recommendations", "Compare options and run the simulator", icon=":material/arrow_forward:")
     else:
@@ -118,11 +143,6 @@ def show_brief(b: brief.Brief) -> None:
 
 
 if open_brief:
-    plan_row = plans[plans["system_id"] == R.id]
-    b = brief.build(
-        R.code, f"{R.area_type}, {R.country}", wk, {a: lv[a] for a in ui.AREAS}, d, cap[cap["week_start"] == wk], R.id, icu_fc,
-        plan_row.iloc[0].to_dict() if len(plan_row) else None, sup, ui.processed("supply_transfers"),
-        st.session_state.get("tracker_current", ui.tracker_seed()))
     show_brief(b)
 
 # ---------- Regions that need attention ----------

@@ -39,7 +39,8 @@ c = st.columns(4)
 c[0].markdown(ui.kpi_card("Forecast peak occupancy", f"{peak:.1f}%", f"Next 4 weeks · target {target}%",
                           "act" if peak > target else "watch" if peak > target * 0.95 else "normal"), unsafe_allow_html=True)
 c[1].markdown(ui.kpi_card("Staffed ICU beds", f"{staffed:,.0f}", f"{equipped - staffed:,.0f} more equipped but unstaffed"), unsafe_allow_html=True)
-c[2].markdown(ui.kpi_card("Beds needed to reach target", f"{gap:,.1f}", f"Forecast {in_use:,.0f} beds in use at the peak"), unsafe_allow_html=True)
+c[2].markdown(ui.kpi_card("Extra staffed beds needed", f"{math.ceil(gap - 1e-9):,.0f}",
+                          f"To run at {target}% with {in_use:,.0f} beds in use at the forecast peak"), unsafe_allow_html=True)
 c[3].markdown(ui.kpi_card("Spare nurses nearby", f"{donors:,.0f} beds' worth",
                           f"Other {ui.esc(R.country)} regions forecast below {target}%"), unsafe_allow_html=True)
 st.write("")
@@ -56,7 +57,7 @@ if gap > 0:
     parts = []
     if plan["beds_free_up"] > 0:
         parts.append(f'{ui.tier_tag("free up")} shorten the average stay by <b>{plan["stay_cut_pct"]:.1f}%</b> '
-                     f'(about {hours:.0f} hours of a {me.avg_icu_stay_days:.1f}-day stay), releasing {plan["beds_free_up"]:.0f} beds')
+                     f'(about {hours:.0f} hours of a {me.avg_icu_stay_days:.1f}-day stay), so {plan["beds_free_up"]:.0f} fewer beds are in use at the peak')
     if plan["beds_reallocate"] > 0:
         parts.append(f'{ui.tier_tag("reallocate")} staff <b>{plan["beds_reallocate"]:.0f}</b> idle beds with '
                      f'{plan["nurses_moved"]:.0f} nurses from nearby regions')
@@ -116,7 +117,8 @@ st.subheader("What-if simulator")
 st.markdown('<span class="opt-muted">Combine the levers yourself. Effects use the same formulas and factors as the options above.</span>',
             unsafe_allow_html=True)
 a, b, cc = st.columns(3)
-cut = a.slider("Free up: shorten the average stay by (%)", 0.0, 15.0, float(round(min(plan["stay_cut_pct"], 15.0), 1)), 0.1)
+cut = a.slider("Free up: shorten the average stay by (%)", 0.0, 15.0, float(round(min(plan["stay_cut_pct"], 15.0), 2)), 0.01,
+               format="%.2f", help="Starts at Optiva's plan, so the results below match it.")
 max_reopen = int(max(0, min(equipped - staffed, donors)))
 reopen = b.slider("Reallocate: staff idle beds", 0, max(max_reopen, 1), 0, disabled=max_reopen == 0,
                   help="Limited by idle equipped beds and by nurses other regions can spare.")
@@ -125,9 +127,12 @@ mix = icu_mix(staffed, in_use, cut, reopen if max_reopen else 0, new, f=f)
 level = "act" if round(mix["occupancy_after_pct"], 1) > target else "normal"
 m = st.columns(5)
 m[0].markdown(ui.kpi_card("Occupancy after", f'{mix["occupancy_after_pct"]:.1f}%', f'from {mix["occupancy_now_pct"]:.1f}% · target {target}%', level), unsafe_allow_html=True)
-m[1].markdown(ui.kpi_card("Running cost, 4 weeks", ui.usd(mix["running_cost_usd"]), "negative = saving"), unsafe_allow_html=True)
+saving = mix["running_cost_usd"] < 0
+m[1].markdown(ui.kpi_card("Saving, 4 weeks" if saving else "Running cost, 4 weeks", ui.usd(abs(mix["running_cost_usd"])),
+                          "ICU days moved to a ward" if saving else "extra staff and running costs"), unsafe_allow_html=True)
 m[2].markdown(ui.kpi_card("Capital (one-off)", ui.usd(mix["capital_usd"]), f'{new} new beds'), unsafe_allow_html=True)
-m[3].markdown(ui.kpi_card("CO₂e", ui.kg(mix["co2e_kg"], ""), "4 weeks + construction; negative = avoided"), unsafe_allow_html=True)
+m[3].markdown(ui.kpi_card("CO₂e avoided" if mix["co2e_kg"] < 0 else "CO₂e added", ui.kg(abs(mix["co2e_kg"]), ""),
+                          "over 4 weeks, plus construction of any new beds"), unsafe_allow_html=True)
 m[4].markdown(ui.kpi_card("Nurses", f'{mix["nurses_moved"] + mix["nurses_to_hire"]:,.0f}',
                           f'{mix["nurses_moved"]:,.0f} moved · {mix["nurses_to_hire"]:,.0f} to hire'), unsafe_allow_html=True)
 

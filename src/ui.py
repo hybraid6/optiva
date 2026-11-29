@@ -65,6 +65,9 @@ h3 {{font-size: 1.2rem !important; margin-top: 0.4rem !important;}}
 .opt-row .area {{font-size: 0.75rem; color: {MUTED}; min-width: 92px; padding-top: 2px;}}
 .opt-step {{font-size: 1.1rem; font-weight: 700; color: {INK}; margin: 2px 0 6px 0;}}
 .opt-big {{font-size: 1.15rem; font-weight: 600; color: {INK}; line-height: 1.4;}}
+.opt-headline {{font-size: 1.45rem; font-weight: 700; color: {INK}; line-height: 1.3;}}
+.opt-key {{color: {MUTED}; font-size: 0.8rem; margin-top: 10px;}}
+.opt-key .opt-pill {{margin-right: 4px;}}
 .opt-muted {{color: {MUTED}; font-size: 0.85rem;}}
 .opt-grid {{display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; margin-top: 8px;}}
 .opt-grid div {{font-size: 0.85rem; color: {MUTED};}}
@@ -115,8 +118,9 @@ def pill(level: str, text: str | None = None) -> str:
             f'{s["icon"]} {esc(text or s["label"])}</span>')
 
 
-def tier_tag(tier: str) -> str:
-    return f'<span class="opt-tier" style="background:{TIER_COLOURS[tier]}">{esc(tier.capitalize())}</span>'
+def tier_tag(tier: str, label: str | None = None) -> str:
+    """A tier badge (free up / reallocate / buy); label overrides the text, e.g. 'Hold' for a supply order."""
+    return f'<span class="opt-tier" style="background:{TIER_COLOURS[tier]}">{esc(label or tier.capitalize())}</span>'
 
 
 def kpi_card(label: str, value: str, sub: str = "", level: str | None = None) -> str:

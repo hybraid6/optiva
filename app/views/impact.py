@@ -96,7 +96,7 @@ else:
     plan_waste = (-bd * (f["icu_bed_day_waste_kg"] - f["ward_bed_day_waste_kg"])).sum()
     buy_beds = plans["buy_only_beds"].sum()
     k = st.columns(4)
-    k[0].markdown(ui.kpi_card("Regions above target", f"{len(plans)}", f"gap of {plans['gap_beds'].sum():,.0f} staffed beds in total"), unsafe_allow_html=True)
+    k[0].markdown(ui.kpi_card("Regions above target", f"{len(plans)}", f"they would need {buy_beds:,.0f} more staffed beds between them"), unsafe_allow_html=True)
     k[1].markdown(ui.kpi_card("Optiva plan, 4 weeks", ui.usd(plan_cost, signed=True),
                               f"{ui.kg(plan_co2, signed=True)} · {ui.kg(plan_waste, 'waste', signed=True)}"), unsafe_allow_html=True)
     k[2].markdown(ui.kpi_card("Beds bought by the plan", f"{plans['beds_buy'].sum():,.0f}",
@@ -104,10 +104,14 @@ else:
     k[3].markdown(ui.kpi_card("Buying the gaps instead", ui.usd(buy_beds * f["new_icu_bed_capital_usd"]),
                               f"{buy_beds:,.0f} beds · {ui.kg(buy_beds * f['new_icu_bed_embodied_co2e_kg'])} · "
                               f"{buy_beds * f['nurse_wte_per_icu_bed']:,.0f} nurses to hire"), unsafe_allow_html=True)
-    tbl = plans[["system_code", "icu_peak_forecast_pct", "gap_beds", "stay_cut_pct", "beds_free_up", "beds_reallocate", "beds_buy", "buy_only_beds"]].copy()
-    tbl.columns = ["Region", "ICU forecast (%)", "Gap (beds)", "Stay cut (%)", "Freed up", "Reallocated", "Bought", "Buy-only beds"]
+    tbl = plans[["system_code", "icu_peak_forecast_pct", "stay_cut_pct", "beds_free_up", "beds_reallocate", "beds_buy", "buy_only_beds"]].copy()
+    tbl.columns = ["Region", "ICU forecast (%)", "Stay cut (%)", "Fewer beds in use", "Beds reallocated", "Beds bought", "Beds to buy instead"]
+    for col in ["Beds reallocated", "Beds bought", "Beds to buy instead"]:
+        tbl[col] = tbl[col].round().astype(int)
     st.write("")
-    st.dataframe(tbl, hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in tbl.columns[1:]})
+    st.dataframe(tbl, hide_index=True, column_config={
+        **{c: st.column_config.NumberColumn(format="%.1f") for c in ["ICU forecast (%)", "Stay cut (%)", "Fewer beds in use"]},
+        **{c: st.column_config.NumberColumn(format="%d") for c in ["Beds reallocated", "Beds bought", "Beds to buy instead"]}})
     st.caption("Plan savings: bed-days moved from ICU to a ward (cost, CO₂e and waste per bed-day from published studies). "
                "Buying: capital and construction CO₂e are one-off; construction covers the bed space only.")
 

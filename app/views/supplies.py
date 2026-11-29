@@ -37,12 +37,15 @@ st.write("")
 left, right = st.columns([3, 2], gap="large")
 with left:
     st.subheader("Why")
-    rows = "".join(f'<div class="opt-row"><div>{ui.pill(r.level)}</div><div class="txt">{ui.esc(r.reason)}</div></div>' for r in iflags.itertuples())
+    shown = iflags[iflags["level"] != "normal"]
+    if shown.empty:
+        shown = iflags          # nothing flagged: show the checks that passed
+    rows = "".join(f'<div class="opt-row"><div>{ui.pill(r.level)}</div><div class="txt">{ui.esc(r.reason)}</div></div>' for r in shown.itertuples())
     ui.card(rows, kind="tint")
 with right:
     st.subheader("Actions now")
     saved = rec.order_now_usual - rec.order_now_optiva
-    body = (f'{ui.tier_tag("free up")} &nbsp;<b>Order {rec.order_now_optiva:,.0f}</b> '
+    body = (f'{ui.tier_tag("free up", "Hold" if rec.order_now_optiva == 0 else "Order")} &nbsp;<b>{"Order nothing this cycle" if rec.order_now_optiva == 0 else f"Order {rec.order_now_optiva:,.0f}"}</b> '
             f'<span class="opt-muted">(the usual rule would order {rec.order_now_usual:,.0f})</span>')
     if saved > 0:
         imp = supply_impact(saved, item)
@@ -51,9 +54,9 @@ with right:
     out_ = tr[(tr["from_system_id"] == R.id) & (tr["item"] == item)]
     in_ = tr[(tr["to_system_id"] == R.id) & (tr["item"] == item)]
     for _, t in out_.iterrows():
-        body += f'<div style="margin-top:8px">{ui.tier_tag("reallocate")} &nbsp;Send <b>{int(t["units"]):,}</b> units due to expire to <b>{ui.esc(t["to"])}</b></div>'
+        body += f'<div style="margin-top:8px">{ui.tier_tag("reallocate", "Transfer")} &nbsp;Send <b>{int(t["units"]):,}</b> units due to expire to <b>{ui.esc(t["to"])}</b></div>'
     for _, t in in_.iterrows():
-        body += f'<div style="margin-top:8px">{ui.tier_tag("reallocate")} &nbsp;Take <b>{int(t["units"]):,}</b> short-dated units from <b>{ui.esc(t["from"])}</b> and order less</div>'
+        body += f'<div style="margin-top:8px">{ui.tier_tag("reallocate", "Transfer")} &nbsp;Take <b>{int(t["units"]):,}</b> short-dated units from <b>{ui.esc(t["from"])}</b> and order less</div>'
     if out_.empty and in_.empty:
         body += '<div class="opt-muted" style="margin-top:8px">No transfers needed for this item.</div>'
     ui.card(body, kind="accent")
