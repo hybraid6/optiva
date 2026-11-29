@@ -1,20 +1,20 @@
-# Optiva: Analytical Report (draft)
+# Optiva: Analytical Report
 
 _Healthcare capacity, supplies and waste · 10Alytics Global Hackathon 2026, Health track._
 
 > Synthetic data: all figures are simulated for this challenge and do not describe any real health system.
 
-Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3), and sections 7–8 from notebooks 04–06 (synthetic data, forecasts and decision logic, Steps 4–6). The app (Step 7) presents the same results.
+Team DAYTAH (Ameerah, Damilare, Obinna). Every number comes from the notebooks in `notebooks/` (01–06); measures, filters, periods and formulas are in the method notes below and in `methodology.md`. The Optiva app presents the same results.
 
 ## Executive summary
 
-1. **The acute shock was absorbed.** ICU occupancy rose from 72.3% before the pandemic to 81.8% in the acute phase (+9.5 points) and was back to 72.2% in the post-pandemic phase.
-2. **The worst strain came after the shock.** A&E 4-hour performance hit its low in 2022 Q3 (64.6%), during the recovery phase, and in 2024 Q4 was still 8.9 points below its pre-pandemic level (72.2% vs 81.1%).
-3. **Elective recovery split.** Average waits rose from 9.0 weeks in 2019 to 17.0 in 2021. The Nordics and Germany were back near their 2019 levels by late 2022; the UK was still at twice its 2019 level in 2024 (15.5 weeks), 4.0 weeks longer than the EU average.
-4. **The UK spends less and its workforce is more strained.** UK health spending was 86% of the EU average per person (USD 4,781 vs USD 5,537 a year). UK vacancy rates were higher than every EU country in every year (13.6% vs an EU average of 7.2% in 2024), and UK burnout fell 4.2 points after 2022, the smallest fall among the 19 high-income countries.
-5. **Few regions fully recovered, and recovery is a national story.** Only 19 of 212 regions were back within 10% of their 2019 A&E and elective-wait levels in 2024, all in high-income countries. Pre-pandemic resources explain about a quarter of the differences and none within countries. In 2024 Q4, 7 of the 10 most strained regions were in the UK.
-6. **Freeing up ICU capacity beats buying it (Optiva demo).** The 9 regions forecast above the 85% ICU target can get back to it by cutting average ICU stays by 0–4% (4.4 hours per stay at most), well within the 12.8% of ICU time lost to avoidable discharge delays in published data. Buying the same capacity would take 128 beds, about USD 173 million of capital, at least 3,660 t CO₂e from construction and 717 more nurses.
-7. **Ordering by forecast cuts stock and waste (Optiva demo).** Replayed through 2024 from the same starting stock, Optiva held about a third of the stock of the usual just-in-case rule (2.5–3.8 vs 7.2–12.6 weeks). It wrote off 0.27% of test kits instead of 2.05%, avoiding about USD 2.1 million of write-offs (0.9–3.2 million) and freeing USD 32 million of stock. The trade-off is shortfalls on 0.005–0.05% of use, against none.
+1. **The acute shock was absorbed, but the worst strain came after it.** ICU occupancy rose from 72.3% before the pandemic to 81.8% in the acute phase (+9.5 points) and was back to 72.2% after it. A&E 4-hour performance hit its low later, in 2022 Q3 (64.6%), during the recovery phase, and in 2024 Q4 was still 8.9 points below its pre-pandemic level (72.2% vs 81.1%).
+2. **Elective recovery split.** Average waits rose from 9.0 weeks in 2019 to 17.0 in 2021. The Nordics and Germany were back near their 2019 levels by late 2022; the UK was still at twice its 2019 level in 2024 (15.5 weeks), 4.0 weeks longer than the EU average.
+3. **The UK spends less and its workforce is more strained.** UK health spending was 86% of the EU average per person (USD 4,781 vs USD 5,537 a year). UK vacancy rates were higher than every EU country in every year (13.6% vs an EU average of 7.2% in 2024), and UK burnout fell 4.2 points after 2022, the smallest fall among the 19 high-income countries.
+4. **Few regions fully recovered, and resources explain little of who did.** Only 19 of 212 regions were back within 10% of their 2019 A&E and elective-wait levels in 2024, all in high-income countries. Pre-pandemic resources explain about a quarter of the differences, and none within countries. In 2024 Q4, 7 of the 10 most strained regions were in the UK.
+5. **Freeing up capacity and ordering by forecast serve more patients without consuming more (Optiva demo).**
+   - **ICU:** the 9 regions forecast above the 85% target can get back to it by cutting average stays by 0–4% (4.4 hours per stay at most). Buying the same capacity would take 128 beds, about USD 173 million and at least 3,660 t CO₂e.
+   - **Supplies:** ordering by forecast held a third of the stock of the usual rule in 2024 and cut test-kit write-offs from 2.05% to 0.27% of use. That avoided about USD 2.1 million of write-offs and 14 t of waste. In exchange, it ran short on 0.005–0.05% of use.
 
 **Headline recommendation.** Treat recovery as a problem of releasing capacity, not only buying it. Target the regions where strain outlasted the acute phase (A&E performance, elective backlogs, vacancies), act first on options that free up existing capacity and retain staff, and track every action against its baseline. This is the loop Optiva is built to support: in the demo it closes every forecast ICU gap without buying a bed, and cuts stock held by two-thirds. The data shows associations, not causes, so each action needs to be tested and reviewed.
 
@@ -68,6 +68,8 @@ Each extra point of vacancy goes with about 1.2 more burnout points (r = 0.58); 
 
 ![UK vs EU vacancy](figures/11_uk_vs_eu_vacancy.png)
 
+UK vacancy rates were above every EU country in every survey year: 12.9% on average over 2018–2024, against 7.8% for the EU average. The UK peaked at 16.7% in 2022 and was still at 13.6% in 2024, against 7.2% for the EU.
+
 ![Burnout change, high-income countries](figures/12_burnout_change_high_income.png)
 
 UK burnout fell 4.2 points between 2022 and 2024, against an average fall of 8.8 in the other 18 high-income countries; in 2024 the UK had the highest burnout of the group.
@@ -104,7 +106,7 @@ ICU occupancy recovered everywhere, but only 19 regions were back within 10% of 
 
 Spending and staffing explain half of the differences in outcomes between countries. New Zealand and Finland achieve the most for their resources (+0.82); Brazil (−0.79) and Italy (−0.77) the least; the UK slightly better than expected (+0.16).
 
-### 7. Capacity, supplies, waste and procurement (Optiva demo)
+### 7. Capacity, supply availability, wastage and procurement (Optiva demo)
 
 ![Stock and expiry under the usual ordering rule](figures/24_synthetic_stock_and_expiry.png)
 
@@ -151,6 +153,10 @@ A safety-stock dial sets this trade-off. Against the usual rule without its 20% 
 
 ### 8. Environmental impact (Optiva demo)
 
+![Environmental impact](figures/36_environmental_impact.png)
+
+Closing the 9 forecast ICU gaps by building beds would add about 3,660 t CO₂e from construction alone (3,220–4,110 t). Optiva's plan instead avoids about 269 t over 4 weeks (46–385 t), because patients ready to leave ICU move to a ward bed-day with a smaller footprint. In 2024, ordering by forecast cut the waste from expired stock from about 17 t to 2 t (ranges 10–66 t and 1–9 t), because expiry fell for short-shelf-life test kits.
+
 Priced with sourced factors (`data/reference/footprint_factors.csv`, methodology §8). Ranges use the low and high factor values.
 
 | Action | Cost | Waste | CO₂e |
@@ -167,7 +173,65 @@ Priced with sourced factors (`data/reference/footprint_factors.csv`, methodology
 - The CO₂e of supplies is the embodied footprint of the units not bought or not wasted. Test kits use a plastic-only value, so their CO₂e is understated.
 - Several factors rest on a single study or a practitioner estimate. All are listed with their sources.
 
+## Actionable insights
+
+Recommendations for the board, framed for this scenario. Each one names the evidence behind it and what the data cannot show.
+
+1. **Put recovery effort where strain outlasted the shock.**
+   - **Evidence:** in 2024 Q4, 7 of the 10 most strained regions were in the UK. They are driven mainly by vacancy and burnout (average z-scores of 2.1 and 1.2, against 0.7 each for ICU occupancy and waits).
+   - **Action:** prioritise workforce retention and the elective backlog in these regions, rather than acute capacity.
+   - **Caveat:** the strain score is partly built from vacancy and burnout, so this identifies where pressure is, not what caused it.
+2. **Free up ICU capacity before buying it.**
+   - **Evidence:** every region forecast above 85% can return to target with stays 0–4% shorter. Buying the gap would cost USD 173 million and 717 nurses who would have to be recruited.
+   - **Action:** start with daily discharge planning for patients ready to leave ICU.
+   - **Caveat:** the effect assumes ward beds are free downstream. It is bounded by, but not proven by, the published 12.8% of avoidable ICU time, so pilot it in one region and track it.
+3. **Order supplies by forecast, starting with short-shelf-life items.**
+   - **Evidence:** test-kit write-offs fell from 2.05% to 0.27% of use, and stock held fell by about two-thirds.
+   - **Action:** set safety stock to cover 99% of past forecast misses, and review shortfalls monthly.
+   - **Caveat:** the usual rule is an assumed status quo, and the forecasts learn rules built into the synthetic data. Run the forecast-based rule alongside current ordering for a quarter before switching.
+4. **Move stock that will expire to regions that will use it.**
+   - **Evidence:** at the end of 2024, 37,360 test kits were due to expire in 4 southern-hemisphere regions. Eleven same-country transfers would use 36,992 of them in time.
+   - **Caveat:** transport cost and emissions are not counted.
+5. **Treat vacancies and burnout as one problem.**
+   - **Evidence:** they move together (r = 0.58). The link holds within each year and after removing region and year effects.
+   - **Action:** target retention in the highest-vacancy regions.
+   - **Caveat:** the data cannot say whether vacancies drive burnout or burnout drives vacancies.
+6. **Learn from the systems that recovered.**
+   - **Evidence:** Denmark, Finland, Germany, Sweden and Norway were back within 10% of their 2019 waits by late 2022, while the UK and France were not.
+   - **Action:** compare how those systems manage their waiting lists before copying anything.
+   - **Caveat:** the dataset has no policy variables, so it shows who recovered, not why.
+7. **Read falling disease rates as a detection question first.**
+   - **Evidence:** recorded cancer incidence fell 11.3% in low-income countries while rising in high-income ones.
+   - **Action:** invest in diagnosis and registration before reading falls as improvement.
+   - **Caveat:** recorded rates depend on detection, and the crude rates also reflect population age.
+8. **Track every action against a baseline and a comparison.**
+   - **Action:** use Optiva's tracker to record each action's baseline, target, owner and review date.
+   - **Caveat:** compare with similar regions or the same weeks last year, because a before-and-after change alone does not prove the action worked.
+
 ## Method notes
+
+**Headline numbers.** The measure, filter, period and formula behind each number in the executive summary.
+
+| Finding | Number | Measure | Filter / cut | Period | Formula |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ICU 72.3% → 81.8% → 72.2% | `icu_occupancy_pct` | All 212 regions | Pre-pandemic (2018 Q1–2020 Q1), acute (2020 Q2–2021 Q3), post (2023 Q1–2024 Q4) | Mean of region-quarters in each phase |
+| 1 | A&E low 64.6% (2022 Q3); 72.2% vs 81.1% | `ed_4hr_pct` | All regions | Each quarter; 2024 Q4 vs pre-pandemic phase | Quarterly mean; lowest quarter; difference |
+| 2 | Waits 9.0 → 17.0 weeks | `elective_wait_weeks` | All regions | 2019 vs 2021 | Annual mean of region-quarters |
+| 2 | Nordics and Germany back by late 2022 | `elective_wait_weeks` | SWE, NOR, DNK, FIN, DEU | 2021 Q1–2024 Q4 | First quarter at or below 110% of the country's 2019 mean |
+| 2 | UK 15.5 weeks, twice 2019; +4.0 vs EU | `elective_wait_weeks` | UK vs the 10 EU members | 2019 and 2024 | Country annual means; EU = unweighted mean of members |
+| 3 | UK spend 86% of EU (USD 4,781 vs 5,537) | `health_spend_per_capita_usd` | UK vs EU members | 2018–2024 | Country means over the period; ratio |
+| 3 | UK vacancy 13.6% vs EU 7.2% | `vacancy_rate_pct` | UK vs EU members | Survey year 2024 (all years for "every year") | Country means of region values |
+| 3 | UK burnout −4.2, smallest fall | `burnout_index` | 19 high-income countries | 2022 vs 2024 | Country mean change |
+| 4 | 19 of 212 regions recovered | `ed_4hr_pct`, `elective_wait_weeks` | All regions | 2024 vs each region's 2019 | A&E ≥ 90% and waits ≤ 110% of the region's 2019 mean |
+| 4 | Resources explain about a quarter, none within countries | Recovery gap; 2019 resources | All regions | 2019 → 2024 | OLS R² = 0.25; correlations within country-years −0.03 to +0.06 |
+| 4 | 7 of the 10 most strained regions in the UK | Strain score | All regions | 2024 Q4 | Mean of five z-scores (ICU, −A&E, waits, vacancy, burnout) |
+| 5 | 9 regions back to 85% with 0–4% shorter stays | Synthetic weekly ICU data and forecasts | Regions with forecast peak > 85% | 4 weeks from 30 Dec 2024 | Stay cut = (B − 0.85 × staffed beds) ÷ B, where B = forecast peak beds in use |
+| 5 | Buying instead: 128 beds, USD 173m, ≥ 3,660 t CO₂e | As above, plus published factors | Same 9 regions | One-off | Beds = gap rounded up per region; × USD 1.353m and × 28.6 t per bed |
+| 5 | A third of the stock; test-kit write-offs 2.05% → 0.27%; USD 2.1m and 14 t avoided | Synthetic supplies; 2024 replay | 212 regions × 3 items | 2024, same starting stock | Weeks of stock = average stock ÷ average weekly use; write-offs ÷ use; units × published factors |
+| 5 | Shortfalls on 0.005–0.05% of use | Synthetic supplies; 2024 replay | 212 regions × 3 items | 2024 | Unmet units ÷ use, by item |
+
+**General rules.**
+
 
 - Group figures are means across region-quarters (or region-years), so each region counts equally. Country comparisons average each country first, then average countries equally; the EU average is the mean of the 10 EU members.
 - Phases follow `date.pandemic_phase`: pre-pandemic 2018 Q1–2020 Q1, acute 2020 Q2–2021 Q3, recovery 2021 Q4–2022 Q4, post-pandemic 2023 Q1–2024 Q4.
