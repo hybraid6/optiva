@@ -100,6 +100,7 @@ Notebook: `notebooks/05_forecasting.ipynb`; features and models in `src/forecast
   - ICU: occupancy now and 1–3 weeks ago, 4/13/52-week averages, respiratory illness (level, 4-week change, vs its 52-week average), the same week last year and last year's change over the horizon, week of year (sine and cosine), climate zone, horizon.
   - Supplies: use ratios now and 1–3 weeks ago, 13/52-week averages, respiratory illness (vs 52-week average, 4-week change), ICU beds in use and A&E visits vs their 13-week averages, last year's pattern over the same weeks, week of year, climate zone, item, horizon.
 - **Split by target week:** train ≤ 2022, validate 2023, test 2024. Test results come from a model retrained on 2018–2023. The latest forecasts (origin 30 Dec 2024) come from a model trained on all data.
+- **Saved forecasts:** `supply_forecasts.csv.gz` holds the 2023 validation forecasts (`kind = validation_2023`, from the model trained to 2022), the 2024 backtest (`backtest_2024`) and the latest forecasts (`latest`). Step 6 sizes safety stock from the validation year only.
 - **Metrics:** ICU = mean absolute error in percentage points; supplies = WAPE (sum of absolute errors ÷ sum of actual use).
 - **Unseen regions:** 20% of regions (42, random seed 0) held out of training and tested in 2024.
 
@@ -115,18 +116,97 @@ Held-out regions: ICU 1.46 vs 1.45 points (4 weeks ahead); test kits 11.30% vs 1
 
 ## 7. Decision logic (Step 6)
 
-- **Strain rules:** threshold, trend, benchmark and anomaly definitions, with default values.
-- **Recommendation ranking:** free up → reallocate → buy; within a tier by cost, then CO₂e.
-- **Calculations:** beds needed = beds in use ÷ target occupancy; new beds in use = beds in use × new stay ÷ old stay; order = forecast use + safety stock − usable stock; footprint = units × factor.
+Notebook: `notebooks/06_decision_logic.ipynb`. Rules in `src/metrics.py`, options in `src/recommend.py`, stock simulation in `src/inventory.py`. Outputs in `data/processed/`: `strain_flags_weekly.csv.gz`, `strain_flags_latest.csv`, `icu_options.csv`, `icu_recommendations.csv`, `ordering_2024.csv.gz`, `ordering_summary_2024.csv`, `supply_recommendations.csv`, `supply_transfers.csv`.
+
+**Strain rules.** Defaults are in `RULES` and can be changed in the app. Every flag carries a sentence giving its reason.
+
+| Area | Rule type | Measure | Watch | Act |
+| --- | --- | --- | --- | --- |
+| ICU | Threshold | Highest forecast occupancy over the next 4 weeks | Within 5% of the 85% target (> 80.75%) | > 85% |
+| ICU | Trend | Weekly occupancy | Up 3 weeks in a row | — |
+| A&E | Own baseline | 4-hour %, 4-week average, vs the region's 2019 mean | > 10% worse (not recovered, as in §4) | > 20% worse |
+| Elective waits | Own baseline | Median wait, 4-week average, vs 2019 | > 10% worse | > 20% worse |
+| Staff | Benchmark | Vacancy rate; burnout index, vs all regions that week | Worse than 75% of regions | Worse than 90% |
+| Supplies | Threshold | Weeks of stock (on hand + on order ÷ forecast weekly use) | < lead time + 2 | < lead time + 1 |
+| Supplies | Threshold | Units projected to expire in the next 8 weeks (stock used oldest first, at the forecast rate) | Any | > 5% of stock |
+| Supplies | Threshold | Overstock | > 8 weeks of stock | — |
+
+Levels: normal < watch < act. An area takes its worst rule, and a region's overall level is its worst area. `act_areas` counts the areas at *act* and is used to rank regions. Supplies are flagged for the latest week only.
+
+**ICU early-warning check.** An event is weekly occupancy above 85% in 2024 (148 region-weeks). A warning *h* weeks ahead is a backtest forecast, made *h* weeks earlier, above 85% (*act*) or above 80.75% (*watch* or *act*). The comparison is "occupancy is above 85% now". *Act*, 4 weeks ahead: 61% of events caught and 71% of warnings came true, against 57% and 64% for "now". One week ahead: 78% / 80% against 79% / 81%.
+
+**ICU options** (4-week forecast window). B = forecast peak beds in use (peak occupancy × staffed ICU beds); t = target occupancy.
+- **Gap** (staffed beds needed) = B ÷ t − staffed beds.
+- **Free up: shorter stays.** Beds released = B × stay cut (Little's law, same admissions). Bed-days moved to a ward = beds × 7 × 4. Cost = −bed-days × 0.5 × ICU bed-day cost. CO₂e = −bed-days × (138 − 45) kg. Waste = −bed-days × (7.1 − 5.5) kg.
+- **Reallocate: staff idle beds.** Beds = min(equipped − staffed, donor spare). Donor spare = Σ floor(staffed − B ÷ t) over same-country regions forecast at or below the target. Nurses moved = beds × 5.6 WTE. Cost = bed-days × ICU bed-day cost × 0.8 (staff share) × 0.25 (premium). No added CO₂e or waste (same patients, same care; staff travel not counted).
+- **Buy: add beds.** k = gap rounded up. Cost = k × capital per bed. CO₂e = k × construction CO₂e per bed (one-off; bed space only, so a lower bound). Nurses to hire = k × 5.6 WTE.
+- **Ranking:** tier (free up → reallocate → buy), then cost, then CO₂e.
+- **Plan:** shorten stays only as far as needed, min(B − t × staffed, B × 10%). The remaining gap goes to reallocation, with each country's donor pool shared out to the largest gaps first; anything left is bought, rounded up. The plan is compared with buying the whole gap.
+
+**Ordering rules.** Both rules review every 4 weeks; only the order size differs.
+- **Usual (notebook 04):** order up to the highest 4-week average use of the past 52 weeks × (4 + lead time + 2) × 1.2, minus stock on hand and on order.
+- **Optiva:** order = forecast use over the next P weeks + safety stock − stock projected to be left after P weeks + projected shortfall. P = 4 + lead time − 1 (5 weeks; 6 for reagent kits). The projection uses stock oldest first and writes off batches that reach their shelf life, so stock that will expire is not counted as usable.
+- **Safety stock** = q × forecast use over P weeks. q = the 99th percentile of (actual ÷ forecast − 1) for P-week totals in the 2023 validation forecasts: infusion sets 7.8%, reagent kits 7.0%, test kits 27.4%.
+- **Replay:** the usual rule is simulated from 2018 and reproduces `supplies.csv.gz` exactly. On 1 January 2024 both rules start from the same batches and orders in transit, with the same weekly use. Optiva uses the 2024 backtest forecasts (data up to each order week only); horizons beyond 30 December 2024 are filled with the mean of the available ones.
+- **Measures:**
+  - Weeks of stock = average end-of-week stock ÷ average weekly use.
+  - Expired and unmet are expressed as % of use.
+  - The difference in units ordered is split into less written off, stock run down (including on order) and demand not met. The three parts add up exactly.
+- **Sensitivity:** safety settings of 90–99%, and the usual rule without its 20% padding.
+
+| 2024, all regions | Infusion sets | Reagent kits | Test kits |
+| --- | --- | --- | --- |
+| Weeks of stock: usual → Optiva | 7.2 → 2.5 | 7.5 → 2.7 | 12.6 → 3.8 |
+| Written off (% of use): usual → Optiva | 0 → 0 | 0 → 0 | 2.05 → 0.27 |
+| Unmet (% of use): usual → Optiva | 0 → 0.019 | 0 → 0.005 | 0 → 0.046 |
+
+**Supply actions (latest week).**
+- **Position:** the usual rule's stock on 30 December 2024, against the latest 8-week forecast (week 8 repeats week 7).
+- **Order quantities:** what each rule would order if it ordered now.
+- **Transfers:** regions with stock projected to expire are matched, within the same country and largest first, to regions with no expiring stock of that item, largest forecast use first. Each receiver takes at most half its 4-week forecast use.
 
 ## 8. Assumptions and footprint factors
 
-| Factor | Value | Unit | Source |
-| --- | --- | --- | --- |
-| ICU bed-day cost | | USD | |
-| ICU bed purchase cost | | USD | |
-| Clinical waste per ICU bed-day | | kg | |
-| CO₂e per unit procured | | kg CO₂e | |
+All factors are in `data/reference/footprint_factors.csv` and are loaded by `src/metrics.py` (`FACTORS`, `FACTOR_RANGES`, `FOOTPRINT_FACTORS`).
+- *Published* values are taken from the source.
+- *Derived* values are calculated from published ones; the calculation is in the source column.
+- *Assumption* marks the two team assumptions.
+
+Costs are in USD, and euros are converted at the 2024 ECB average. Results are reported with the low and high values where a range exists.
+
+| Factor | Value | Range | Unit | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| `icu_bed_day_co2e_kg` | 138 | 61–178 | kg CO2e per ICU bed-day | published | [Prasad et al. (2021), Int J Life Cycle Assess: US ICU, hybrid life cycle assessment. Range: 61 (French ICU, Ann Intensive Care 2025) to 178 (upper end of a 2023 systematic review, 88-178)](https://doi.org/10.1007/s11367-021-01998-8). Covers consumables, building energy, capital equipment, food and staff travel. |
+| `ward_bed_day_co2e_kg` | 45 |  | kg CO2e per ward bed-day | published | [Prasad et al. (2021): acute ward in the same hospital and study](https://doi.org/10.1007/s11367-021-01998-8). Same method as the ICU value, so the ICU-to-ward difference is like for like. |
+| `icu_bed_day_waste_kg` | 7.1 | 1.1–13.7 | kg solid waste per ICU bed-day | published | [Prasad et al. (2021). Range from a 2024 systematic review of 36 ICUs (1.1-13.7 kg per patient-day)](https://pubmed.ncbi.nlm.nih.gov/38416200/). |
+| `ward_bed_day_waste_kg` | 5.5 |  | kg solid waste per ward bed-day | published | [Prasad et al. (2021)](https://doi.org/10.1007/s11367-021-01998-8). |
+| `icu_bed_day_cost_usd` | 4,100 | 2,200–6,000 | USD per ICU bed-day (2023 prices) | published (midpoint) | [World Bank, Investing in Health blog: average ICU costs of about USD 2,200-6,000 per day (2023 prices)](https://blogs.worldbank.org/en/health/harnessing-technology-create-sustainable-and-affordable-intensive-care-unit-model-lower). Midpoint used; real costs vary widely by country. |
+| `avoidable_icu_days_share` | 0.128 |  | share of ICU bed-days | published | [JAMA Network Open (2020), costs of avoidable ICU discharge delay (28,904 patients): avoidable time = 12.8% of ICU bed-days and 6.4% of ICU costs](https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2769505). Sets the ceiling for the default stay cut (10%). |
+| `avoidable_day_cost_share` | 0.5 |  | share of an average ICU bed-day's cost | derived | [Same study: 6.4% of costs / 12.8% of bed-days](https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2769505). An avoidable day costs about half an average ICU day (the patient no longer needs full intensive care). |
+| `icu_staff_cost_share` | 0.8 |  | share of ICU operating cost | published | [Hicks et al. (2019), Med J Aust, as summarised by MedicalXpress: staffing about 80% of ICU operating costs (Australia)](https://www.mja.com.au/journal/2019/211/7/financial-cost-intensive-care-australia-multicentre-registry-study). |
+| `redeployment_premium` | 0.25 | 0–0.5 | share of staff cost | assumption | Team assumption: overtime and travel uplift for nurses moved between regions. Adjustable in the app. |
+| `nurse_wte_per_icu_bed` | 5.6 |  | nurses (whole-time equivalent) per staffed ICU bed | published | [HSE Ireland (2018), National Critical Care Nursing Workforce Report: 5.6 WTE for 1:1 nursing](https://www.hse.ie/eng/about/who/cspd/ncps/critical-care/national-critical-care-nursing-workforce-report-2018.pdf). |
+| `new_icu_bed_capital_usd` | 1,353,000 | 1,082,400–1,623,600 | USD per new ICU bed | derived | [HSE Ireland, Oireachtas written answer (2021): EUR 1-1.5m per new critical care bed, including design, construction and equipping; midpoint converted at USD 1.0824 per EUR](https://www.oireachtas.ie/en/debates/question/2021-07-27/3281/). One high-income example. |
+| `new_icu_bed_running_usd_year` | 808,553 |  | USD per ICU bed per year | derived | [Same answer: EUR 747k a year to run a critical care bed (2018 data), converted at USD 1.0824 per EUR](https://www.oireachtas.ie/en/debates/question/2021-07-27/3281/). About USD 2,200 a day, the low end of the bed-day cost range. |
+| `icu_bed_space_m2` | 25.5 |  | m2 per ICU bed space | published | [Health Building Note 04-02, Critical care units: minimum bed space 25.5 m2](https://www.nss.nhs.scot/media/1566/hbn-04-02-oct-2014.pdf). |
+| `construction_co2e_kg_per_m2` | 1,122 | 986–1,259 | kg CO2e per m2 built | published | [Study of the construction of healthcare centres (Portugal): 1,122 kg CO2e per m2 built (standard deviation 136; range = mean +/- 1 sd)](https://dspace.uevora.pt/rdpc/bitstream/10174/29341/1/Assessment%20of%20the%20global%20warming%20potential%20associated%20with%20the%20construction%20process%20of%20healthcare%20centres.pdf). |
+| `new_icu_bed_embodied_co2e_kg` | 28,611 | 25,143–32,104 | kg CO2e per new ICU bed | derived | 25.5 m2 x 1,122 kg CO2e per m2. Bed space only: excludes support areas and equipment, so a lower bound. |
+| `fx_usd_per_eur` | 1.0824 |  | USD per EUR | published | [ECB euro reference rate, 2024 annual average (Bank of Finland table)](https://suomenpankki.fi/en/statistics/interest-rates-and-exchange-rates/exchange-rates/average-annual-exchange-rates-for-the-year-2024). |
+| `infusion_set_cost_usd` | 0.15 | 0.15–0.17 | USD per set | published | [UNICEF Supply Catalogue S0531991, infusion giving set: indicative price USD 0.15 (another listing USD 0.17)](https://supply.unicef.org/s0531991.html). Bulk humanitarian price; hospital prices are often higher. |
+| `infusion_set_co2e_kg` | 0.2 | 0.2–0.34 | kg CO2e per set | published (estimate) | [Centre for Sustainable Healthcare network: about 0.20 kg per set (set, packaging, shipping, disposal). Upper value 0.342 kg used by a Royal Melbourne Hospital project](https://production.networks.sustainablehealthcare.org.uk/topics/carbon-footprint-iv-giving-sets). Practitioner estimates, not a peer-reviewed LCA. |
+| `infusion_set_waste_kg` | 0.21 |  | kg waste per set | derived | [Schluep et al. (2024), J Crit Care: 881 fewer ICU line sets = 182 kg less waste](https://doi.org/10.1016/j.jcrc.2024.154900). Includes invasive monitoring sets, so high for a plain giving set. |
+| `lab_reagent_kit_cost_usd` | 1 | 1–3 | USD per test | published | [Boule: reagent cost below USD 1 per test (3-part blood count) to USD 1.5-3 (5-part)](https://boule.com/knowledge-center/3-part-versus-5-part-hematology-systems). One kit = reagents for one blood test. |
+| `lab_reagent_kit_co2e_kg` | 0.116 | 0.082–0.116 | kg CO2e per test | published | [McAlister et al. (2020), Med J Aust: 82-116 g CO2e per haematology test, including sample collection](https://www.mja.com.au/journal/2020/212/8/carbon-footprint-pathology-testing). Reagents alone are a small share of this, so it is an upper value. |
+| `lab_reagent_kit_waste_kg` | 0.02 |  | kg waste per test | assumption | Team assumption: reagent and packaging. To be replaced by weighing local stock. |
+| `rapid_test_kit_cost_usd` | 1.43 | 0.6–2.25 | USD per test | published (midpoint) | [Global Fund reference prices, Q4 2023: SARS-CoV-2 antigen rapid test USD 0.60-2.25 per test](https://www.theglobalfund.org/media/10233/covid19_diagnosticsreferenceprices_table_en.pdf). |
+| `rapid_test_kit_co2e_kg` | 0.0225 |  | kg CO2e per test | derived | [The Conversation, analysis of a UK lateral flow kit: 10 g of plastic x 2.25 g CO2e per g of plastic](https://theconversation.com/covid-19-home-testing-kits-should-we-be-worried-about-their-environmental-impact-174174). Plastic production only, so a lower value. |
+| `rapid_test_kit_waste_kg` | 0.01 | 0.006–0.04 | kg waste per test | published | [The Conversation: 10 g of non-recyclable plastic per kit. Range: 6-40 g across 21 kits (Wohrle, Street and Kersaudy-Kerhoas, Bull World Health Organ)](https://theconversation.com/covid-19-home-testing-kits-should-we-be-worried-about-their-environmental-impact-174174). |
+
+Other assumptions:
+- The ICU target is 85% (adjustable).
+- Shorter stays are capped at 10% by default, below the published 12.8% of avoidable ICU time.
+- Forecast windows are 4 weeks (ICU) and 5–6 weeks (supplies).
+- The supply items' use rates, shelf lives and lead times are as in `synthetic_data_dictionary.md`.
 
 ## 9. Limitations
 
@@ -134,3 +214,7 @@ Held-out regions: ICU 1.46 vs 1.45 points (4 weeks ahead); test kits 11.30% vs 1
 - Mortality, cardiovascular and cancer measures are crude rates, not age-standardised.
 - Workforce data is annual; any quarterly use is stated.
 - Associations are not causes; scenario results are estimates under the assumptions above.
+- The usual ordering rule is an assumed status quo (a common just-in-case rule); the comparison is repeated without its 20% padding.
+- Footprint factors come from different countries and studies. Several rest on a single study or a practitioner estimate, costs vary widely by country, and construction CO₂e covers the bed space only.
+- The stay-cut option assumes discharge-ready patients can leave ICU, which depends on ward beds downstream; reallocation assumes nurses can move between regions in a country and ignores travel.
+- Staff flags are relative to other regions, so they always mark the worst 10%.

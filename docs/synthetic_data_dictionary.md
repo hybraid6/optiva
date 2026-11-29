@@ -15,7 +15,7 @@ Load with `from src.data import load_synthetic` (`load_synthetic("demand")`, etc
 | supplies | `data/synthetic/supplies.csv.gz` | Region × item × week | 232,776 | system_id, item, week_start |
 | tracker_seed | `data/synthetic/tracker_seed.csv` | Action | 3 | action_id |
 
-Unit costs and waste and CO₂ factors are added in Step 6 (`footprint_factors.csv`), with sources.
+Unit costs and waste and CO₂e factors, with their sources, are in `data/reference/footprint_factors.csv` (Step 6; see `methodology.md` §8).
 
 **How anchoring works.** Each quarterly challenge value is placed at the middle of its quarter, and each annual workforce value at mid-November (the survey's Q4 fieldwork). Weekly values are interpolated in a straight line between them, then a winter season and persistent random noise are added. Averaged back to quarters, the weekly data is within 1.9 points of the challenge values for ICU occupancy, 1.2 points for A&E and 0.3 weeks for elective waits on average. The differences come from the season (added by design: the challenge data has none) and from the weekly line smoothing the sharp 2020 jump (largest gaps 7.2, 4.8 points and 2.3 weeks).
 
@@ -57,7 +57,7 @@ Unit costs and waste and CO₂ factors are added in Step 6 (`footprint_factors.c
 
 ## supplies
 
-Three items under the **usual ordering policy**, the status quo that Optiva is compared against in Step 6.
+Three items under the **usual ordering policy**, the status quo that Optiva's forecast-based ordering is compared against in Step 6 (`notebooks/06_decision_logic.ipynb`). A kit of lab reagent is the reagent for one blood test.
 
 | Item | Use per ICU bed-day | Use per A&E visit | Extra driver | Shelf life | Lead time |
 | --- | --- | --- | --- | --- | --- |

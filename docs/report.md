@@ -4,7 +4,7 @@ _Healthcare capacity, supplies and waste · 10Alytics Global Hackathon 2026, Hea
 
 > Synthetic data: all figures are simulated for this challenge and do not describe any real health system.
 
-Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3) and the section 7 baseline from `notebooks/04_synthetic_data.ipynb` (Step 4). Forecast results (Step 5) are in section 7; the Optiva ordering comparison and environmental impact follow after Steps 6–7.
+Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2), section 6 from `notebooks/03_strain_recovery_efficiency.ipynb` (Step 3), and sections 7–8 from notebooks 04–06 (synthetic data, forecasts and decision logic, Steps 4–6). The app (Step 7) presents the same results.
 
 ## Executive summary
 
@@ -13,8 +13,10 @@ Status: sections 1–5 drafted from `notebooks/02_historical_eda.ipynb` (Step 2)
 3. **Elective recovery split.** Average waits rose from 9.0 weeks in 2019 to 17.0 in 2021. The Nordics and Germany were back near their 2019 levels by late 2022; the UK was still at twice its 2019 level in 2024 (15.5 weeks), 4.0 weeks longer than the EU average.
 4. **The UK spends less and its workforce is more strained.** UK health spending was 86% of the EU average per person (USD 4,781 vs USD 5,537 a year). UK vacancy rates were higher than every EU country in every year (13.6% vs an EU average of 7.2% in 2024), and UK burnout fell 4.2 points after 2022, the smallest fall among the 19 high-income countries.
 5. **Few regions fully recovered, and recovery is a national story.** Only 19 of 212 regions were back within 10% of their 2019 A&E and elective-wait levels in 2024, all in high-income countries. Pre-pandemic resources explain about a quarter of the differences and none within countries. In 2024 Q4, 7 of the 10 most strained regions were in the UK.
+6. **Freeing up ICU capacity beats buying it (Optiva demo).** The 9 regions forecast above the 85% ICU target can get back to it by cutting average ICU stays by 0–4% (4.4 hours per stay at most), well within the 12.8% of ICU time lost to avoidable discharge delays in published data. Buying the same capacity would take 128 beds, about USD 173 million of capital, at least 3,660 t CO₂e from construction and 717 more nurses.
+7. **Ordering by forecast cuts stock and waste (Optiva demo).** Replayed through 2024 from the same starting stock, Optiva held about a third of the stock of the usual just-in-case rule (2.5–3.8 vs 7.2–12.6 weeks). It wrote off 0.27% of test kits instead of 2.05%, avoiding about USD 2.1 million of write-offs (0.9–3.2 million) and freeing USD 32 million of stock. The trade-off is shortfalls on 0.005–0.05% of use, against none.
 
-**Headline recommendation.** Treat recovery as a problem of releasing capacity, not only buying it. Target the regions where strain outlasted the acute phase (A&E performance, elective backlogs, vacancies), act first on options that free up existing capacity and retain staff, and track every action against its baseline. This is the loop Optiva is built to support. The data shows associations, not causes, so each action needs to be tested and reviewed.
+**Headline recommendation.** Treat recovery as a problem of releasing capacity, not only buying it. Target the regions where strain outlasted the acute phase (A&E performance, elective backlogs, vacancies), act first on options that free up existing capacity and retain staff, and track every action against its baseline. This is the loop Optiva is built to support: in the demo it closes every forecast ICU gap without buying a bed, and cuts stock held by two-thirds. The data shows associations, not causes, so each action needs to be tested and reviewed.
 
 ## Detailed analysis
 
@@ -114,11 +116,56 @@ Spending and staffing explain half of the differences in outcomes between countr
 
 ![GBR-R05 ICU forecast](figures/28_gbr05_icu_forecast.png)
 
-For the demo region GBR-R05, the model forecasts about 87% ICU occupancy through January 2025, above the 85% target. The comparison of forecast-based ordering against the usual rule follows in Step 6.
+For the demo region GBR-R05, the model forecasts about 87% ICU occupancy through January 2025, above the 85% target.
+
+**Strain flags (Step 6).** Each week, every region gets a normal / watch / act level for ICU (forecast vs the 85% target), A&E and elective waits (vs the region's 2019 level), staff (vs other regions) and supplies, each with its reason. On 30 December 2024, 141 of 212 regions had at least one *act* flag. Most were driven by elective waits, which were still more than 20% above 2019 in 122 regions. 9 regions were forecast above the ICU target.
+
+![ICU early-warning accuracy](figures/30_icu_warning_accuracy.png)
+
+Four weeks ahead, the ICU *act* flag caught 61% of the weeks above 85% in 2024, and 71% of its flags came true, against 57% and 64% for "occupancy is high now". The edge grows with the warning time.
+
+![GBR-R05 ICU options](figures/31_gbr05_icu_options.png)
+
+**Recommendations: free up → reallocate → buy.** For GBR-R05, Optiva compares three options over the 4-week forecast window:
+- **Shorter stays:** a 10% shorter average ICU stay frees 74 beds and saves about USD 4.2 million and 192 t CO₂e.
+- **Staff idle beds:** reopening 79 idle, equipped beds with nurses from other UK regions below target costs about USD 1.8 million.
+- **Add beds:** 21 new beds cost USD 28 million and at least 600 t CO₂e, and need 118 more nurses.
+
+The free-up-first plan needs only a 2.3% cut (about 2 hours per stay).
+
+![Stay cut needed](figures/32_icu_stay_cut_needed.png)
+
+The same holds for all 9 regions forecast above target. Stay cuts of 0–4% close every gap. Over 4 weeks this saves about USD 5.9 million, 269 t CO₂e and 4.6 t of waste, compared with 128 beds and about USD 173 million to buy the same capacity.
+
+![GBR-R05 test-kit stock](figures/33_gbr05_test_kit_stock.png)
+
+**Forecast-based ordering.** Optiva orders the forecast use until the next delivery, plus a safety stock that would have covered 99% of the forecast misses in 2023, minus the stock still usable before it expires. Replayed through 2024 from the same starting stock as the usual rule, it held GBR-R05's test-kit stock at about 3 weeks instead of 12.
+
+![Ordering by item](figures/34_ordering_by_item.png)
+
+Across all 212 regions, Optiva held 2.5–3.8 weeks of stock against 7.2–12.6. Test-kit write-offs fell from 2.05% to 0.27% of use, and every kit Optiva wrote off had been bought under the usual rule. In exchange, it ran short on 0.005–0.05% of use (73 of 33,708 region-item-weeks), where the usual rule never did.
+
+![Safety-stock trade-off](figures/35_service_level_tradeoff.png)
+
+A safety-stock dial sets this trade-off. Against the usual rule without its 20% padding, Optiva still holds less than half the stock. At the end of 2024, Optiva would place almost no orders in the next cycle, against 10 million units under the usual rule. It also suggests 11 transfers that move 36,992 test kits due to expire in 4 southern-hemisphere regions (in their summer) to same-country regions that will use them in time.
 
 ### 8. Environmental impact (Optiva demo)
 
-_To follow after Steps 5–7._
+Priced with sourced factors (`data/reference/footprint_factors.csv`, methodology §8). Ranges use the low and high factor values.
+
+| Action | Cost | Waste | CO₂e |
+| --- | --- | --- | --- |
+| ICU plan for the 9 regions above target (shorter stays, 4 weeks) | USD 5.9 million saved | 4.6 t avoided | 269 t avoided |
+| Alternative: add 128 ICU beds | USD 173 million capital (139–208 million) | not counted | ≥ 3,660 t from construction (3,220–4,110 t) |
+| Ordering by forecast, 2024: write-offs avoided | USD 2.1 million (0.9–3.2 million) | 14 t (9–58 t) | 32 t |
+| Ordering by forecast, 2024: less stock held | USD 32 million less tied up (21–61 million) | — | — |
+| Ordering by forecast, 2024: less bought (mostly one-off) | USD 31 million (21–61 million) | — | 6,700 t (6,400–10,500 t) |
+
+**How to read this.**
+- ICU savings come from moving bed-days from ICU to a ward: 93 kg CO₂e and 1.6 kg of waste less per bed-day (Prasad et al. 2021).
+- Construction CO₂e covers the bed space only, so it is a lower bound.
+- The CO₂e of supplies is the embodied footprint of the units not bought or not wasted. Test kits use a plastic-only value, so their CO₂e is understated.
+- Several factors rest on a single study or a practitioner estimate. All are listed with their sources.
 
 ## Method notes
 
@@ -127,6 +174,7 @@ _To follow after Steps 5–7._
 - "Similar" elective change = a rise of 75–125%; "recovered" elective wait = first quarter at or below 110% of the country's 2019 average; "returned" respiratory illness = first quarter after the peak at or below the pre-pandemic mean.
 - Strain score = mean of five standardised indicators (act ≥ 1.0); recovery = within 10% of the region's 2019 level in 2024; efficiency = actual minus expected outcome index given log spending and staff per 1,000.
 - Synthetic operational data: weekly, anchored to the challenge values; see `synthetic_data_dictionary.md`.
+- Decision logic (Step 6): strain rules, ICU options and the ordering replay are defined in `methodology.md` §7; footprint factors and sources in §8. Optiva's safety stock is set from 2023 forecast errors only, and 2024 is the test year.
 - Full measures, filters and periods for each finding: `methodology.md` §3–5.
 
 ## Caveats
@@ -134,3 +182,4 @@ _To follow after Steps 5–7._
 - All data is simulated. Mortality, cardiovascular and cancer measures are crude rates, so levels reflect population age.
 - Correlations are associations, not causes.
 - The Eastern Mediterranean and South-East Asia regions contain one country each.
+- The usual ordering rule is an assumed status quo; footprint factors come from different countries and studies, and costs vary widely by country.

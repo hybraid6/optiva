@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 SYNTHETIC = ROOT / "data" / "synthetic"
 PROCESSED = ROOT / "data" / "processed"
+REFERENCE = ROOT / "data" / "reference"
 MODELS = ROOT / "models"
 
 TABLES = ["country", "date", "health_system", "health_performance", "workforce"]
@@ -65,5 +66,17 @@ def load_synthetic(name: str) -> pd.DataFrame:
 
 
 def load_processed(name: str) -> pd.DataFrame:
-    """Read a model output from data/processed (strain_scores, recovery_labels, efficiency_scores)."""
-    return pd.read_csv(PROCESSED / f"{name}.csv")
+    """Read an output from data/processed, e.g. strain_scores, icu_recommendations, or icu_forecasts (.csv.gz)."""
+    path = PROCESSED / f"{name}.csv"
+    if not path.exists():
+        path = PROCESSED / f"{name}.csv.gz"
+    df = pd.read_csv(path)
+    for col in ["week_start", "origin", "target_week"]:
+        if col in df.columns:
+            df[col] = pd.to_datetime(df[col])
+    return df
+
+
+def load_factors() -> pd.DataFrame:
+    """Cost, waste and CO2e factors with their sources (data/reference/footprint_factors.csv)."""
+    return pd.read_csv(REFERENCE / "footprint_factors.csv")
