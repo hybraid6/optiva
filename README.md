@@ -22,13 +22,16 @@ The track asks: *how can providers increase patient capacity and keep essential 
 
 | Screen | What the user sees |
 | --- | --- |
-| 1. Weekly overview | Key indicators for a region, marked normal, watch or act, plus flagged issues |
-| 2. Strain & forecast | Why an issue was flagged and the 4-week forecast |
-| 3. Recommendations & simulator | Options ranked **free up → reallocate → buy**, each with effect, cost and footprint; a what-if slider |
-| 4. Supplies | Stock, forecast use, stockout and expiry risk, suggested order size |
-| 5. Impact | Operational, environmental and financial results |
-| 6. Tracker | Actions with baseline, target, owner, review date and actual result |
-| 7. History & benchmarks | The 2018–2024 pandemic story, plus strain, recovery and efficiency rankings |
+| **Weekly overview** | The region's five areas (ICU, A&E, elective waits, staff, supplies) marked normal / watch / act, every flag with its reason, the recommended next step, and the regions that most need attention |
+| **Strain & forecast** | The 4-week ICU forecast against the target, A&E and waits against 2019, staff against other regions, the 2024 flag history, and how reliable the warning is |
+| **Recommendations** | ICU options ranked **free up → reallocate → buy** with beds gained, cost, CO₂e, waste and nurses; Optiva's plan vs buying the gap; a what-if simulator |
+| **Supplies** | Stock, forecast use and stock due to expire; what to order now and where to transfer short-dated stock; the 2024 replay against the usual rule with a safety-stock dial |
+| **Impact** | Write-offs, waste and stock avoided, and ICU savings vs buying beds, with low / central / high factor values |
+| **Tracker** | Actions with baseline, target, owner, review date and actual result; download as CSV |
+| **History & benchmarks** | The 2018–2024 pandemic story, plus strain, recovery and efficiency rankings |
+| **About & method** | How each number is made, the flag rules, the data and its limits, and every factor with its source |
+
+The demo region is **GBR-R05**, the most strained region at the end of 2024.
 
 ## Data
 
@@ -59,7 +62,7 @@ Note: the supplied fact table `fact_health_performance.csv` is stored as `health
 ## Repository structure
 
 ```
-├── app/                 # Streamlit app: Home.py (weekly overview) + pages/
+├── app/                 # Streamlit app: Home.py (navigation and sidebar) + views/ (one file per screen)
 ├── data/
 │   ├── raw/             # challenge CSVs + data dictionary (never edited)
 │   ├── synthetic/       # generated operational data
@@ -85,6 +88,8 @@ pip install -r requirements.txt ipykernel
 streamlit run app/Home.py
 ```
 
+The app opens at http://localhost:8501 and needs no model training: it reads the outputs in `data/processed/`.
+
 **Notebooks:** open them in VS Code (Python and Jupyter extensions), choose the `.venv` kernel, and run 01 to 06 in order. Re-running notebook 05 rebuilds the forecasting models for your scikit-learn version; notebook 06 takes about a minute. If you prefer the browser, `pip install jupyter` and run `jupyter lab` instead.
 
 ## Deployment
@@ -92,9 +97,10 @@ streamlit run app/Home.py
 The app is deployed on **Streamlit Community Cloud** (free) straight from this repository:
 
 1. Sign in at share.streamlit.io with GitHub.
-2. Create app → choose this repo, branch `main`, main file `app/Home.py`.
+2. Create app → choose this repo, branch `main`, main file `app/Home.py`. Under advanced settings, pick Python 3.12 or 3.13.
 3. If the optional AI brief is used, add the API key under the app's **Secrets** (never commit it).
 4. Every push to `main` redeploys the app.
+5. Free apps go to sleep when nobody has visited for a while: open the app yourself before judging or recording the demo.
 
 ## How we work
 

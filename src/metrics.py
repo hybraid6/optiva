@@ -105,11 +105,12 @@ def benchmark_flag(metric: str, value: float, peers, period: str, higher_is_wors
                    watch_pctile: float = RULES["benchmark_watch_pctile"], act_pctile: float = RULES["benchmark_act_pctile"]) -> Flag:
     """Compare with all regions in the same week: act when worse than 90% of them, watch when worse than 75%."""
     peers = np.asarray(peers, dtype=float)
-    worse_than = 100 * (np.mean(peers < value) if higher_is_worse else np.mean(peers > value))
+    n_better = int((peers < value).sum() if higher_is_worse else (peers > value).sum())
+    worse_than = 100 * n_better / len(peers)
     level = "act" if worse_than >= act_pctile else "watch" if worse_than >= watch_pctile else "normal"
     word = "higher" if higher_is_worse else "lower"
     return Flag(metric, value, None, period, level,
-                f"{metric} is {value:.1f}, {word} than {worse_than:.0f}% of regions ({period}).")
+                f"{metric} is {value:.1f}, {word} than {n_better} of {len(peers)} regions ({period}).")
 
 
 def supply_flags(item: str, pos: dict, lead_time: int, period: str) -> list[Flag]:

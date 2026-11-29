@@ -8,6 +8,7 @@ Factor values and sources: data/reference/footprint_factors.csv.
 import math
 from dataclasses import dataclass, field
 
+import numpy as np
 import pandas as pd
 
 from src.metrics import FACTORS, FOOTPRINT_FACTORS, ITEM_NAMES, RULES
@@ -96,7 +97,7 @@ def icu_options(staffed: float, equipped: float, beds_in_use: float, donor_spare
     imp = _free_up_impact(freed, weeks, f)
     opts.append(Option(
         "Shorter ICU stays through discharge planning", "free up",
-        f"Average stay {stay_cut_pct:.0f}% shorter frees {freed:.0f} beds: occupancy {occ:.1f}% -> {100 * (beds_in_use - freed) / staffed:.1f}%",
+        f"Average stay {stay_cut_pct:.0f}% shorter frees {freed:.0f} beds: occupancy {occ:.1f}% → {100 * (beds_in_use - freed) / staffed:.1f}%",
         beds=freed, time_to_effect="1-2 weeks", evidence="assumed", **imp,
         assumptions=[f"Stays {stay_cut_pct:.0f}% shorter with the same admissions (Little's law); avoidable discharge delay is "
                      f"{100 * f['avoidable_icu_days_share']:.1f}% of ICU bed-days in a published cohort",
@@ -106,7 +107,7 @@ def icu_options(staffed: float, equipped: float, beds_in_use: float, donor_spare
     opts.append(Option(
         "Staff idle ICU beds with nurses from regions with spare capacity", "reallocate",
         f"{equipped - staffed:.0f} equipped beds are unstaffed; nurses for {reopen:.0f} can come from same-country regions below target: "
-        f"occupancy {occ:.1f}% -> {100 * beds_in_use / (staffed + reopen):.1f}%",
+        f"occupancy {occ:.1f}% → {100 * beds_in_use / (staffed + reopen):.1f}%",
         beds=reopen, cost_usd=_reallocate_cost(reopen, weeks, f), nurses_wte=reopen * f["nurse_wte_per_icu_bed"],
         time_to_effect="1-2 weeks", evidence="calculated",
         assumptions=[f"{f['nurse_wte_per_icu_bed']} nurses (WTE) per staffed ICU bed; donor regions stay at or below the target",
@@ -116,7 +117,7 @@ def icu_options(staffed: float, equipped: float, beds_in_use: float, donor_spare
     k = math.ceil(gap - 1e-9)
     opts.append(Option(
         "Add ICU beds", "buy",
-        f"{k} new beds close the gap: occupancy {occ:.1f}% -> {100 * beds_in_use / (staffed + k):.1f}% once built and staffed",
+        f"{k} new beds close the gap: occupancy {occ:.1f}% → {100 * beds_in_use / (staffed + k):.1f}% once built and staffed",
         beds=k, cost_usd=k * f["new_icu_bed_capital_usd"], co2e_kg=k * f["new_icu_bed_embodied_co2e_kg"],
         nurses_wte=k * f["nurse_wte_per_icu_bed"], time_to_effect="months to years", evidence="calculated",
         assumptions=["Capital cost and construction CO2e are one-off (bed space only, so CO2e is a lower bound)",
@@ -150,6 +151,34 @@ def icu_plan(staffed: float, equipped: float, beds_in_use: float, donor_spare_be
     plan.update({"buy_only_beds": k, "buy_only_cost_usd": k * f["new_icu_bed_capital_usd"],
                  "buy_only_co2e_kg": k * f["new_icu_bed_embodied_co2e_kg"], "buy_only_nurses_to_hire": k * f["nurse_wte_per_icu_bed"]})
     return plan
+
+
+def donor_spare_beds(snapshot: pd.DataFrame, system_id: int, target_pct: float = 85.0) -> float:
+    """Beds' worth of nurses that the other regions in the same country could release while staying at or
+    below the target. snapshot: one row per region with system_id, country_id, staffed_icu_beds and
+    icu_peak (forecast peak occupancy, %)."""
+    country = snapshot.loc[snapshot["system_id"] == system_id, "country_id"].iloc[0]
+    d = snapshot[(snapshot["country_id"] == country) & (snapshot["system_id"] != system_id) & (snapshot["icu_peak"] <= target_pct)]
+    spare = np.floor(d["staffed_icu_beds"] - d["icu_peak"] / 100 * d["staffed_icu_beds"] / (target_pct / 100))
+    return float(spare.clip(lower=0).sum())
+
+
+def icu_mix(staffed: float, beds_in_use: float, stay_cut_pct: float = 0.0, reopen_beds: float = 0.0, new_beds: float = 0.0,
+            weeks: int = 4, f=FACTORS) -> dict:
+    """What-if: any mix of shorter stays, reopened beds and new beds. Running effects are over `weeks`;
+    capital cost and construction CO2e of new beds are one-off."""
+    freed = beds_in_use * stay_cut_pct / 100
+    imp = _free_up_impact(freed, weeks, f)
+    realloc_cost = _reallocate_cost(reopen_beds, weeks, f)
+    capital, construction = new_beds * f["new_icu_bed_capital_usd"], new_beds * f["new_icu_bed_embodied_co2e_kg"]
+    return {
+        "occupancy_now_pct": 100 * beds_in_use / staffed,
+        "occupancy_after_pct": 100 * (beds_in_use - freed) / (staffed + reopen_beds + new_beds),
+        "beds_freed": freed, "beds_reopened": reopen_beds, "beds_new": new_beds,
+        "cost_usd": imp["cost_usd"] + realloc_cost + capital, "running_cost_usd": imp["cost_usd"] + realloc_cost, "capital_usd": capital,
+        "co2e_kg": imp["co2e_kg"] + construction, "waste_kg": imp["waste_kg"],
+        "nurses_moved": reopen_beds * f["nurse_wte_per_icu_bed"], "nurses_to_hire": new_beds * f["nurse_wte_per_icu_bed"],
+    }
 
 
 # ---------- Supplies ----------

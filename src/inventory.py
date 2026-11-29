@@ -146,3 +146,13 @@ def position(lots, pipeline, w, forecast, shelf_life):
     weekly = float(np.mean(forecast))
     return {"on_hand": on_hand, "on_order": on_order, "cover_weeks": (on_hand + on_order) / weekly if weekly else np.inf,
             "expiring_units": int(expiring), "short_units": int(round(short)), "forecast_weekly": weekly}
+
+
+def replay(use, item: str, windows: dict, safety_share: float, start: int, padding: float = USUAL_POLICY["padding"]):
+    """Both rules from the usual rule's state at week `start` (as in notebook 06). Returns (usual, optiva) weekly outputs."""
+    p = ITEMS[item]
+    L, SL = p["lead_time_weeks"], p["shelf_life_weeks"]
+    _, state = simulate(use, SL, L, usual_order(use, L), end=start)
+    usual, _ = simulate(use, SL, L, usual_order(use, L, padding=padding), start=start, state=state)
+    optiva, _ = simulate(use, SL, L, optiva_order(windows, safety_share, SL, L), start=start, state=state)
+    return usual, optiva
