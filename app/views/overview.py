@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 
-from src import ui
+from src import brief, ui
 from src.metrics import ITEM_NAMES
 from src.recommend import OPTION_LIBRARY
 
@@ -15,8 +15,11 @@ lv = levels.loc[R.id]
 ui.page_header("Weekly overview", f"{ui.esc(R.code)} · {ui.esc(R.area_type)} region, {ui.esc(R.country)} · week of {wk:%d %B %Y}")
 
 n_act = int(lv["act_areas"])
-st.markdown(f'{ui.pill(lv["overall"], "Overall: " + ui.STATUS[lv["overall"]]["label"])} &nbsp; '
-            f'<span class="opt-muted">{n_act} of 5 areas need action this week</span>', unsafe_allow_html=True)
+top_l, top_r = st.columns([4, 1], vertical_alignment="center")
+top_l.markdown(f'{ui.pill(lv["overall"], "Overall: " + ui.STATUS[lv["overall"]]["label"])} &nbsp; '
+               f'<span class="opt-muted">{n_act} of 5 areas need action this week</span>', unsafe_allow_html=True)
+open_brief = top_r.button("Weekly brief", icon=":material/description:", type="primary",
+                          help="A one-page note for the board, built from the numbers on these pages.")
 st.write("")
 
 # ---------- KPI cards ----------
@@ -103,6 +106,24 @@ with right:
             ui.card(f'<div class="opt-big">No area needs action this week.</div>'
                     f'<div class="opt-muted" style="margin-top:6px">ICU is forecast at {icu_fc:.1f}% against an 85% target. '
                     f'Keep watching the flags marked <b>watch</b>.</div>', kind="accent")
+
+# ---------- Weekly brief ----------
+@st.dialog("Weekly brief", width="large")
+def show_brief(b: brief.Brief) -> None:
+    st.markdown(brief.to_html_fragment(b), unsafe_allow_html=True)
+    st.download_button("Download (.html, print to PDF)", brief.to_html_page(b).encode("utf-8"),
+                       file_name=f"optiva_brief_{b.region}_{wk:%Y-%m-%d}.html", mime="text/html", icon=":material/download:")
+    with st.expander("Plain text to paste into an email"):
+        st.code(brief.to_text(b), language=None, wrap_lines=True)
+
+
+if open_brief:
+    plan_row = plans[plans["system_id"] == R.id]
+    b = brief.build(
+        R.code, f"{R.area_type}, {R.country}", wk, {a: lv[a] for a in ui.AREAS}, d, cap[cap["week_start"] == wk], R.id, icu_fc,
+        plan_row.iloc[0].to_dict() if len(plan_row) else None, sup, ui.processed("supply_transfers"),
+        st.session_state.get("tracker_current", ui.tracker_seed()))
+    show_brief(b)
 
 # ---------- Regions that need attention ----------
 st.write("")

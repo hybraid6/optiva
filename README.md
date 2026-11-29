@@ -22,7 +22,7 @@ The track asks: *how can providers increase patient capacity and keep essential 
 
 | Screen | What the user sees |
 | --- | --- |
-| **Weekly overview** | The region's five areas (ICU, A&E, elective waits, staff, supplies) marked normal / watch / act, every flag with its reason, the recommended next step, and the regions that most need attention |
+| **Weekly overview** | The region's five areas (ICU, A&E, elective waits, staff, supplies) marked normal / watch / act, every flag with its reason, the recommended next step, the regions that most need attention, and a one-click **weekly brief** for the board (skimmable in seconds, downloadable) |
 | **Strain & forecast** | The 4-week ICU forecast against the target, A&E and waits against 2019, staff against other regions, the 2024 flag history, and how reliable the warning is |
 | **Recommendations** | ICU options ranked **free up → reallocate → buy** with beds gained, cost, CO₂e, waste and nurses; Optiva's plan vs buying the gap; a what-if simulator |
 | **Supplies** | Stock, forecast use and stock due to expire; what to order now and where to transfer short-dated stock; the 2024 replay against the usual rule with a safety-stock dial |

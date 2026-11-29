@@ -21,7 +21,7 @@ steps = [
     ("Flag", "Each week every region gets normal / watch / act for ICU, A&E, elective waits, staff and supplies. Every flag states its rule and numbers."),
     ("Recommend", "Options are ranked free up → reallocate → buy, each with beds gained, cost, CO₂e and waste over the forecast window."),
     ("Order", "Supplies are ordered for the forecast plus a safety stock sized from past forecast errors, counting only stock usable before it expires."),
-    ("Track", "Each action gets a baseline, target, owner and review date, and the result is checked against the target."),
+    ("Track", "Each action gets a baseline, target, owner and review date, and the result is checked against the target. The weekly brief sums it all up in one page."),
 ]
 cols = st.columns(5)
 for i, (col, (name, text)) in enumerate(zip(cols, steps), start=1):
