@@ -6,9 +6,17 @@ Optiva is a decision-support tool for regional health authorities. It flags wher
 
 Built for the **10Alytics Global Hackathon 2026, Health track** (SDG 12: responsible consumption and production).
 
-> **Live app:** _add the Streamlit Community Cloud link here once deployed_
-> 
-> **Team:** _DAYTAH_ · _Ameerah_ · _Damilare_ · _Obinna_
+**Team DAYTAH:** Ameerah · Damilare · Obinna
+
+## Submission materials
+
+| What | Where |
+| --- | --- |
+| Live app | [optiva](https://optiva.streamlit.app/) |
+| Analytical report (PDF) | [`docs/Optiva_Analytical_Report.pdf`](docs/Optiva_Analytical_Report.pdf) · source: [`docs/report.md`](docs/report.md) |
+| Pitch deck (PDF, 12 slides) | [`presentation/Optiva_Pitch_Deck.pdf`](presentation/Optiva_Pitch_Deck.pdf) |
+| Demo video (1:33, 5.4 MB) | [`presentation/Optiva_demo.mp4`](presentation/Optiva_demo.mp4) · narration: [`presentation/demo_script.md`](presentation/demo_script.md) |
+| Method and data | [`docs/methodology.md`](docs/methodology.md) · [`docs/synthetic_data_dictionary.md`](docs/synthetic_data_dictionary.md) · notebooks 01–06 |
 
 ---
 
@@ -68,17 +76,17 @@ Note: the supplied fact table `fact_health_performance.csv` is stored as `health
 │   ├── synthetic/       # generated operational data
 │   ├── reference/       # cost, waste and CO₂e factors with sources
 │   └── processed/       # model outputs: scores, forecasts, flags, recommendations, ordering replay
-├── docs/                # methodology, synthetic data dictionary, report
+├── docs/                # methodology, synthetic data dictionary, analytical report (markdown + PDF), figures
 ├── models/              # saved trained models
 ├── notebooks/           # 01 audit → 06 decision logic, run in order
-├── presentation/        # final deck (PDF) and demo video
+├── presentation/        # pitch deck (PDF), demo video and its narration script
 ├── src/                 # shared code: data, strain rules (metrics), forecasts, recommendations, stock simulation (inventory)
 └── requirements.txt
 ```
 
 ## Run it locally
 
-Requires Python 3.10–3.12. From the repo root:
+Requires Python 3.10–3.13. From the repo root:
 
 ```bash
 python -m venv .venv
@@ -98,7 +106,7 @@ The app is deployed on **Streamlit Community Cloud** (free) straight from this r
 
 1. Sign in at share.streamlit.io with GitHub.
 2. Create app → choose this repo, branch `main`, main file `app/Home.py`. Under advanced settings, pick Python 3.12 or 3.13.
-3. If the optional AI brief is used, add the API key under the app's **Secrets** (never commit it).
+3. Click Deploy. No secrets or API keys are needed.
 4. Every push to `main` redeploys the app.
 5. Free apps go to sleep when nobody has visited for a while: open the app yourself before judging or recording the demo.
 

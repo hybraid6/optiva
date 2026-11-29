@@ -122,7 +122,7 @@ reopen = b.slider("Reallocate: staff idle beds", 0, max(max_reopen, 1), 0, disab
                   help="Limited by idle equipped beds and by nurses other regions can spare.")
 new = cc.slider("Buy: add new beds", 0, int(max(10, math.ceil(gap) * 2)), 0)
 mix = icu_mix(staffed, in_use, cut, reopen if max_reopen else 0, new, f=f)
-level = "act" if mix["occupancy_after_pct"] > target else "normal"
+level = "act" if round(mix["occupancy_after_pct"], 1) > target else "normal"
 m = st.columns(5)
 m[0].markdown(ui.kpi_card("Occupancy after", f'{mix["occupancy_after_pct"]:.1f}%', f'from {mix["occupancy_now_pct"]:.1f}% · target {target}%', level), unsafe_allow_html=True)
 m[1].markdown(ui.kpi_card("Running cost, 4 weeks", ui.usd(mix["running_cost_usd"]), "negative = saving"), unsafe_allow_html=True)
